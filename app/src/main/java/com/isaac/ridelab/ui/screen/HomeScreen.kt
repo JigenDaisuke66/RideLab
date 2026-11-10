@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -74,20 +75,16 @@ fun HomeScreen(
 
 
     Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
+        topBar = { TopAppBar(title = { Column {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.home_prepare_hint), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)) }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(
             start = 24.dp, end = 24.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            item {
-                Text(stringResource(R.string.home_prepare), style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.home_prepare_hint), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
                 RideLabCard(Modifier.fillMaxWidth()) {
                     CompactDeviceRow(stringResource(R.string.role_trainer), trainer.device?.name,
@@ -115,10 +112,18 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (!ready) Text(stringResource(R.string.ride_service_waiting),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = openWorkouts, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(16.dp)) {
-                        Text(stringResource(R.string.workout_library), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                }
+            }
+            item {
+                RideLabCard(Modifier.fillMaxWidth(), onClick = openWorkouts) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Rounded.Event, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.workout_library), Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -226,9 +231,12 @@ private fun CompactDeviceRow(
 
 @Composable
 private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    Column(if (onClick == null) modifier else modifier.clickable(onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MetricValueText(value, style = MaterialTheme.typography.titleMedium)
+    Surface(if (onClick == null) modifier else modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            MetricValueText(value, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }

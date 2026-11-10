@@ -101,7 +101,7 @@ fun RideScreen(
         now
     )
 
-    val noData = stringResource(R.string.history_no_data)
+    val noData = stringResource(R.string.value_placeholder)
 
     val seconds = ride.elapsedMs(now) / 1000
 
@@ -141,10 +141,10 @@ fun RideScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            RideHeader(ride, elapsed)
+            RideHeader(ride, elapsed, trainer.connection.readyForRide())
             Spacer(Modifier.height(8.dp))
             RidePowerCard(live.trainerPowerWatts, noData)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
             /* ---------- Heart rate + cadence ---------- */
             Row(
@@ -171,7 +171,7 @@ fun RideScreen(
             Spacer(Modifier.height(8.dp))
 
             com.isaac.ridelab.ui.ride.LiveRideCharts(liveTrend)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
             /* ---------- ERG ---------- */
             if (workout.definition != null) {
@@ -193,28 +193,17 @@ fun RideScreen(
                 send = send
             )
 
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.history_field, stringResource(R.string.role_trainer),
-                    stringResource(friendlyConnection(trainer.connection))),
-                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.history_field, stringResource(R.string.ui_heart_rate),
-                    stringResource(friendlyConnection(hr.connection))),
-                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
             Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun RideHeader(ride: RideState, elapsed: String) {
+private fun RideHeader(ride: RideState, elapsed: String, trainerConnected: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(1f)) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
             StatusPill(stringResource(when (ride.phase) {
                 RidePhase.ACTIVE -> R.string.ride_active
                 RidePhase.PAUSED -> R.string.ride_paused
@@ -223,6 +212,9 @@ private fun RideHeader(ride: RideState, elapsed: String) {
                 RidePhase.ERROR -> R.string.ride_error
                 else -> R.string.ride_idle
             }), ride.phase == RidePhase.ACTIVE)
+            Text(stringResource(if (trainerConnected) R.string.ui_connected else R.string.ui_disconnected),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(elapsed, style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
@@ -231,26 +223,28 @@ private fun RideHeader(ride: RideState, elapsed: String) {
 
 @Composable
 private fun RidePowerCard(watts: Int?, noData: String) {
-    Column(Modifier.fillMaxWidth().heightIn(min = 144.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
-        Text(stringResource(R.string.ui_power), style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (watts != null) {
-            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val fontScale = LocalDensity.current.fontScale
-                val fontSize = minOf(92f, maxWidth.value / fontScale / (watts.toString().length * .64f + 1f)).sp
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(watts.toString(), Modifier.alignByBaseline(), fontSize = fontSize,
-                        lineHeight = fontSize * 1.08f, fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(R.string.ui_watts), Modifier.alignByBaseline(),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    RideLabCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 116.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+            Text(stringResource(R.string.ui_power), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (watts != null) {
+                BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val fontScale = LocalDensity.current.fontScale
+                    val fontSize = minOf(78f, maxWidth.value / fontScale / (watts.toString().length * .64f + 1f)).sp
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(watts.toString(), Modifier.alignByBaseline(), fontSize = fontSize,
+                            lineHeight = fontSize * 1.08f, fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_watts), Modifier.alignByBaseline(),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-            }
-        } else Text(noData, style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else Text(noData, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -293,7 +287,7 @@ internal fun ErgControls(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.ui_erg), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.ui_requested_target,
-                state.requestedWatts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data)),
+                state.requestedWatts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.value_placeholder)),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val inline = maxWidth >= 264.dp && LocalDensity.current.fontScale <= 1.25f
@@ -314,7 +308,7 @@ internal fun ErgControls(
                             onClick = { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); profile?.let { edit(adjustedErgTarget(target, -5, it)) } },
                             enabled = ready && target > (profile?.minErgWatts ?: 0), modifier = Modifier.size(48.dp)
                         ) { Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.fec_minus)) }
-                        OutlinedButton(onClick = { input = target.toString(); dialog = true }, enabled = ready,
+                        TextButton(onClick = { input = target.toString(); dialog = true }, enabled = ready,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp)) {
                             Text(stringResource(R.string.power_value, target), style = MaterialTheme.typography.titleLarge,

@@ -6,7 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,25 +33,39 @@ internal fun AiAnalysisRoute(model: AiAnalysisViewModel, close: () -> Unit,
 internal fun AiAnalysisScreen(ui: AiAnalysisUiState, question: (String) -> Unit, skill: (AiAnalysisSkill) -> Unit,
     analyze: () -> Unit, cancel: () -> Unit, clear: () -> Unit, close: () -> Unit,
     settings: @Composable () -> Unit = {}, mode: (AiAnalysisMode) -> Unit = {}) {
+    var showDataInfo by rememberSaveable { mutableStateOf(false) }
+    if (showDataInfo) AlertDialog(onDismissRequest = { showDataInfo = false },
+        icon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.ai_analysis_data_info)) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(if (ui.mode == AiAnalysisMode.COMPATIBLE)
+                R.string.ai_compatible_privacy else R.string.ai_analysis_privacy))
+            if (ui.mode == AiAnalysisMode.COMPATIBLE) Text(stringResource(R.string.ai_compatible_scope))
+            Text(stringResource(if (ui.mode == AiAnalysisMode.COMPATIBLE)
+                R.string.ai_compatible_budget else R.string.ai_analysis_budget))
+        } },
+        confirmButton = { TextButton(onClick = { showDataInfo = false }) {
+            Text(stringResource(R.string.erg_confirm))
+        } })
     Scaffold(modifier = Modifier.fillMaxSize().imePadding(), topBar = {
-        TopAppBar(windowInsets = WindowInsets(0, 0, 0, 0), title = { Text(stringResource(R.string.ai_analysis_title)) }, navigationIcon = {
-            IconButton(onClick = close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.ai_close)) }
-        })
+        TopAppBar(windowInsets = WindowInsets(0, 0, 0, 0),
+            title = { Text(stringResource(R.string.ai_analysis_title), fontWeight = FontWeight.Bold) })
     }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             settings()
             AnalysisModePicker(ui.mode, !ui.running, mode)
-            Text(stringResource(if (ui.mode == AiAnalysisMode.COMPATIBLE) R.string.ai_compatible_privacy else R.string.ai_analysis_privacy), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { showDataInfo = true }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ai_analysis_data_info))
+            }
             SkillPicker(ui.skill, !ui.running, skill)
             Text(stringResource(skillDescription(ui.skill)), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(ui.question, question, enabled = !ui.running, modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.ai_analysis_question)) },
                 placeholder = { Text(stringResource(R.string.ai_analysis_example)) }, minLines = 2, maxLines = 5)
-            Text(stringResource(if (ui.mode == AiAnalysisMode.COMPATIBLE) R.string.ai_compatible_budget else R.string.ai_analysis_budget), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (ui.running) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(if (ui.cancelling) stringResource(R.string.ai_analysis_cancelling)
@@ -106,27 +120,29 @@ internal fun AiAnalysisScreen(ui: AiAnalysisUiState, question: (String) -> Unit,
 private fun AnalysisModePicker(selected: AiAnalysisMode, enabled: Boolean, select: (AiAnalysisMode) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.ai_analysis_mode), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AiAnalysisMode.entries.forEach { option ->
-                FilterChip(selected == option, { select(option) }, enabled = enabled, modifier = Modifier.weight(1f),
-                    label = { Text(stringResource(if (option == AiAnalysisMode.COMPATIBLE) R.string.ai_mode_compatible else R.string.ai_mode_tools)) })
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            AiAnalysisMode.entries.forEachIndexed { index, option ->
+                SegmentedButton(selected == option, { select(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, AiAnalysisMode.entries.size),
+                    enabled = enabled, modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(if (option == AiAnalysisMode.COMPATIBLE)
+                        R.string.ai_mode_compatible else R.string.ai_mode_tools)) })
             }
         }
-        if (selected == AiAnalysisMode.COMPATIBLE) Text(stringResource(R.string.ai_compatible_scope),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun SkillPicker(selected: AiAnalysisSkill, enabled: Boolean, select: (AiAnalysisSkill) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(skillTitle(selected)))
-        }
-        DropdownMenu(expanded && enabled, { expanded = false }) {
-            AiAnalysisSkill.entries.forEach { option -> DropdownMenuItem(text = { Text(stringResource(skillTitle(option))) },
-                onClick = { expanded = false; select(option) }) }
+    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 1.dp)) {
+        items(AiAnalysisSkill.entries.size) { index ->
+            val option = AiAnalysisSkill.entries[index]
+            SuggestionChip(onClick = { select(option) }, enabled = enabled,
+                label = { Text(stringResource(skillTitle(option))) },
+                colors = SuggestionChipDefaults.suggestionChipColors(
+                    containerColor = if (selected == option) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerLowest))
         }
     }
 }

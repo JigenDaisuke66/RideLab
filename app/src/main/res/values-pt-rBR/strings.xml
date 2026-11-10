@@ -616,4 +616,11 @@
     <string name="ai_compatible_report_wait">Gerando relatório · %1$d segundos</string>
     <string name="ai_compatible_evidence">Dados do resumo local (%1$d)</string>
     <string name="ai_history_basis">Base: %1$d pedaladas concluídas, %2$d detalhes recentes, %3$d mudanças de FTP. Apenas resumos locais, sem amostras por segundo.</string>
+    <string name="value_placeholder">--</string>
+    <string name="ui_overlay">Janela flutuante</string>
+    <string name="ui_appearance_language">Aparência e idioma</string>
+    <string name="ui_export_file_zip">CSV · arquivo ZIP</string>
+    <string name="ui_export_file_backup">Backup completo · RIDELAB</string>
+    <string name="ui_restore_merge">Selecionar arquivo e mesclar</string>
+    <string name="ai_analysis_data_info">Dados e privacidade</string>
 </resources>

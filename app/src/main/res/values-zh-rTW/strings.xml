@@ -618,4 +618,11 @@
     <string name="ai_compatible_report_wait">正在產生報告 · 已用時 %1$d 秒</string>
     <string name="ai_compatible_evidence">本機彙總依據（%1$d）</string>
     <string name="ai_history_basis">本次依據：已完成騎行 %1$d 次，近期詳情 %2$d 次，FTP 快照變化 %3$d 條。僅傳送本機彙總，不含逐秒取樣。</string>
+    <string name="value_placeholder">--</string>
+    <string name="ui_overlay">懸浮視窗</string>
+    <string name="ui_appearance_language">外觀與語言</string>
+    <string name="ui_export_file_zip">CSV · ZIP 檔案</string>
+    <string name="ui_export_file_backup">完整備份 · RIDELAB 檔案</string>
+    <string name="ui_restore_merge">選擇檔案並合併還原</string>
+    <string name="ai_analysis_data_info">資料範圍與隱私</string>
 </resources>

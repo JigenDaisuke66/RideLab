@@ -67,14 +67,12 @@ internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, 
             }
         }
         item {
-            SettingsSection(R.string.ui_display) {
+            SettingsSection(R.string.ui_overlay) {
                 OverlayControl(ui.overlay, ui.overlayAvailable, actions.enableOverlay, actions.disableOverlay, ui.overlayPreferences, actions.saveOverlay)
-                Text(stringResource(R.string.ui_overlay_opacity_hint), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
-            SettingsSection(R.string.appearance_title) {
+            SettingsSection(R.string.ui_appearance_language) {
                 SettingRow(stringResource(R.string.appearance_theme),
                     stringResource(when (ui.appearance.theme) {
                         ThemePalette.MINT -> R.string.theme_mint
@@ -88,21 +86,14 @@ internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, 
                     ThemeMode.DARK -> R.string.theme_mode_dark
                     ThemeMode.SYSTEM -> R.string.theme_mode_system
                 }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
-            RideLabCard(Modifier.fillMaxWidth()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
                 SettingRow(stringResource(R.string.ui_language), stringResource(languageTitle(ui.language)),
                     { editLanguage = true })
             }
         }
         item {
-            extras()
-        }
-        item {
             SettingsSection(R.string.ui_data_management) {
-                Text(stringResource(R.string.ui_data_location), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                extras()
             }
         }
     }

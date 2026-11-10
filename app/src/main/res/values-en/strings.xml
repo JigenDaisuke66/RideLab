@@ -618,4 +618,11 @@
     <string name="ai_compatible_report_wait">Generating report · %1$d seconds elapsed</string>
     <string name="ai_compatible_evidence">Local summary evidence (%1$d)</string>
     <string name="ai_history_basis">Basis: %1$d completed rides, %2$d recent details, %3$d FTP snapshot changes. Local summaries only; no per-second samples.</string>
+    <string name="value_placeholder">--</string>
+    <string name="ui_overlay">Floating overlay</string>
+    <string name="ui_appearance_language">Appearance &amp; language</string>
+    <string name="ui_export_file_zip">CSV · ZIP file</string>
+    <string name="ui_export_file_backup">Full backup · RIDELAB file</string>
+    <string name="ui_restore_merge">Select a file and merge</string>
+    <string name="ai_analysis_data_info">Data scope &amp; privacy</string>
 </resources>

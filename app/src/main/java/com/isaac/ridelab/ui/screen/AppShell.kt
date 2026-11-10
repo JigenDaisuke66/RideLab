@@ -119,7 +119,7 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
                     SettingsUiState(ftpState, overlay, ready && ride.ongoing, appearance, selectedLanguage, overlayPreferences),
                     SettingsActions(ftp::save, ftp::saveWeight, language, enableOverlay,
                         { devices.setOverlay(false) }, appearanceModel::onAction, appearanceModel::saveOverlay), modifier,
-                    extras = settingsExtras)
+                    extras = { settingsExtras(); HistoryBackupControls(history, direct = true) })
             }
         }
     }

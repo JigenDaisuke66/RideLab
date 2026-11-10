@@ -21,7 +21,9 @@ class AiAnalysisUiTest {
             AiAnalysisScreen(AiAnalysisUiState(question = "q"), {}, {}, { requests++ }, {}, {}, {}, mode = { selection = it })
         } }
         compose.onNodeWithText(context.getString(R.string.ai_mode_compatible)).assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.ai_analysis_data_info)).performClick()
         compose.onNodeWithText(context.getString(R.string.ai_compatible_scope)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.erg_confirm)).performClick()
         compose.onNodeWithText(context.getString(R.string.ai_mode_tools)).performClick()
         compose.runOnIdle {
             assertEquals(com.isaac.ridelab.ai.analysis.AiAnalysisMode.TOOLS, selection)
@@ -46,7 +48,7 @@ class AiAnalysisUiTest {
         compose.runOnIdle { assertEquals(listOf(Destination.AI), selections) }
         compose.onNodeWithText(context.getString(R.string.ftp_settings)).assertIsNotSelected()
     }
-    @Test fun standalonePageRendersSettingsAndBackDoesNotStartAnalysis() {
+    @Test fun topLevelPageRendersSettingsWithoutBackButtonOrStartingAnalysis() {
         var requests = 0
         var backs = 0
         compose.setContent { RideLabTheme {
@@ -54,8 +56,8 @@ class AiAnalysisUiTest {
                 settings = { AiSettingsCard(AiSettingsUiState(), {}, {}, {}, {}) })
         } }
         compose.onNodeWithText(context.getString(R.string.ai_title)).assertExists()
-        compose.onNodeWithContentDescription(context.getString(R.string.ai_close)).performClick()
-        compose.runOnIdle { assertEquals(1, backs); assertEquals(0, requests) }
+        compose.onNodeWithContentDescription(context.getString(R.string.ai_close)).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(0, backs); assertEquals(0, requests) }
     }
     @Test fun openingDoesNotAnalyzeAndExplicitStartDispatchesOnce() {
         var requests = 0

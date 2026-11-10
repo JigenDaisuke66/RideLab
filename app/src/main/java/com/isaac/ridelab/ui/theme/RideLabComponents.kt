@@ -26,7 +26,7 @@ object RideSpacing {
 @Composable
 fun RideLabCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit) {
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
     val border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
     if (onClick == null) Card(modifier, shape = RoundedCornerShape(16.dp), colors = colors,
         border = border, elevation = CardDefaults.cardElevation(0.dp)) {
@@ -66,7 +66,7 @@ fun MetricTile(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun SettingRow(label: String, value: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainerLow,
+    Surface(onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {

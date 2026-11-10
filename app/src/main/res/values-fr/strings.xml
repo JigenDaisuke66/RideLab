@@ -616,4 +616,11 @@
     <string name="ai_compatible_report_wait">Génération du rapport · %1$d secondes</string>
     <string name="ai_compatible_evidence">Données du résumé local (%1$d)</string>
     <string name="ai_history_basis">Base : %1$d sorties terminées, %2$d détails récents, %3$d changements de FTP. Résumés locaux uniquement, sans échantillons par seconde.</string>
+    <string name="value_placeholder">--</string>
+    <string name="ui_overlay">Fenêtre flottante</string>
+    <string name="ui_appearance_language">Apparence et langue</string>
+    <string name="ui_export_file_zip">CSV · fichier ZIP</string>
+    <string name="ui_export_file_backup">Sauvegarde complète · RIDELAB</string>
+    <string name="ui_restore_merge">Sélectionner et fusionner</string>
+    <string name="ai_analysis_data_info">Données et confidentialité</string>
 </resources>

@@ -38,8 +38,8 @@ fun rideColorScheme(palette: ThemePalette, dark: Boolean): ColorScheme {
             ThemePalette.AMBER -> 0xFF855000
             ThemePalette.ROSE -> 0xFF9F3155
         })
-        val background = lerp(Color.White, palette.accentColor, .16f)
-        val surface = lerp(Color.White, palette.accentColor, .06f)
+        val background = lerp(Color.White, palette.accentColor, .075f)
+        val surface = Color.White
         val container = lerp(Color.White, palette.accentColor, .27f)
         return lightColorScheme(primary = primary, onPrimary = Color.White,
             primaryContainer = container, onPrimaryContainer = primary,
@@ -49,7 +49,7 @@ fun rideColorScheme(palette: ThemePalette, dark: Boolean): ColorScheme {
             surface = surface, onSurface = Color(0xFF192C30), onSurfaceVariant = Color(0xFF4A5C60),
             surfaceVariant = container, surfaceContainer = surface,
             surfaceContainerLowest = Color.White, surfaceContainerLow = surface,
-            surfaceContainerHigh = lerp(Color.White, palette.accentColor, .13f),
+            surfaceContainerHigh = lerp(Color.White, palette.accentColor, .08f),
             surfaceContainerHighest = container,
             outline = Color(0xFF7B8C8E), outlineVariant = lerp(Color(0xFFD0DCDD), primary, .08f))
     }

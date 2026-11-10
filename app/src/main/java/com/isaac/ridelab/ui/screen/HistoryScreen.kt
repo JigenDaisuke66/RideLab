@@ -22,6 +22,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,11 +63,14 @@ fun HistoryScreen(
     var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleteFailed by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var toggledGroups by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selectedYear by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedMonth by rememberSaveable { mutableStateOf<Int?>(null) }
     val zone = ZoneId.systemDefault()
     val groups = remember(state.rides, zone) { groupRideHistory(state.rides, zone) }
-    fun toggleGroup(key: String) {
-        toggledGroups = if (key in toggledGroups) toggledGroups - key else toggledGroups + key
+    LaunchedEffect(groups) {
+        val year = groups.firstOrNull { it.year == selectedYear } ?: groups.firstOrNull()
+        selectedYear = year?.year
+        if (year?.months?.none { it.month == selectedMonth } != false) selectedMonth = year?.months?.firstOrNull()?.month
     }
     LaunchedEffect(selectedId) { onLoadCharts(selectedId) }
 
@@ -265,27 +270,21 @@ fun HistoryScreen(
                     }
 
                     // 列表展示
-                    else -> groups.forEach { year ->
-                        val yearKey = "year-${year.year}"
-                        val yearExpanded = (year.year == groups.first().year) xor (yearKey in toggledGroups)
-                        item(key = yearKey) {
-                            HistoryGroupHeader(stringResource(R.string.history_group_year, year.year),
-                                year.rideCount, yearExpanded, false) { toggleGroup(yearKey) }
+                    else -> {
+                        val year = groups.firstOrNull { it.year == selectedYear } ?: groups.first()
+                        val month = year.months.firstOrNull { it.month == selectedMonth } ?: year.months.first()
+                        item(key = "history-filters") {
+                            HistoryFilterBar(groups, year.year, month.month, month.rides.size, locale,
+                                selectYear = { value ->
+                                    selectedYear = value
+                                    selectedMonth = groups.first { it.year == value }.months.first().month
+                                }, selectMonth = { selectedMonth = it })
                         }
-                        if (yearExpanded) year.months.forEach { month ->
-                            val monthKey = "month-${year.year}-${month.month}"
-                            val monthExpanded = (year.year == groups.first().year && month.month == year.months.first().month) xor
-                                (monthKey in toggledGroups)
-                            item(key = monthKey) {
-                                HistoryGroupHeader(Month.of(month.month).getDisplayName(TextStyle.FULL, locale),
-                                    month.rides.size, monthExpanded, true) { toggleGroup(monthKey) }
-                            }
-                            if (monthExpanded) items(month.rides, key = { "ride-${it.session.id}" }) { entry ->
-                                HistoryRideRow(entry, date(entry.session.startTimeEpochMillis),
-                                    elapsedStr(entry.session.durationMillis), deleting, Modifier.animateItem(),
-                                    open = { selectedId = entry.session.id },
-                                    delete = { deleteFailed = false; pendingDelete = entry.session.id })
-                            }
+                        items(month.rides, key = { "ride-${it.session.id}" }) { entry ->
+                            HistoryRideRow(entry, date(entry.session.startTimeEpochMillis),
+                                elapsedStr(entry.session.durationMillis), deleting, Modifier.animateItem(),
+                                open = { selectedId = entry.session.id },
+                                delete = { deleteFailed = false; pendingDelete = entry.session.id })
                         }
                     }
                 }
@@ -325,36 +324,60 @@ private fun HistoryRideRow(entry: com.isaac.ridelab.data.model.RideHistoryEntry,
                 entry.session.status == StoredRideStatus.COMPLETED)
         }
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.ui_history_summary,
-            entry.averagePower?.let { stringResource(R.string.history_watts, it) }
-                ?: stringResource(R.string.history_no_data),
-            entry.averageHeartRate?.let { stringResource(R.string.history_bpm, it) }
-                ?: stringResource(R.string.history_no_data)),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            HistoryListMetric(Icons.Rounded.Bolt, entry.averagePower?.let {
+                stringResource(R.string.history_watts, it)
+            } ?: stringResource(R.string.value_placeholder), Modifier.weight(1f), MaterialTheme.colorScheme.primary)
+            HistoryListMetric(Icons.Rounded.Favorite, entry.averageHeartRate?.let {
+                stringResource(R.string.history_bpm, it)
+            } ?: stringResource(R.string.value_placeholder), Modifier.weight(1f), com.isaac.ridelab.ui.theme.RideColors.heartRate)
+        }
+    }
+}
+
+@Composable
+private fun HistoryListMetric(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String,
+    modifier: Modifier, color: androidx.compose.ui.graphics.Color) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
 // ========== 通用基础组件 ==========
 
 @Composable
-private fun HistoryGroupHeader(title: String, count: Int, expanded: Boolean,
-    isMonth: Boolean, onClick: () -> Unit) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, tween(180), label = "HistoryChevron")
-    val description = stringResource(if (expanded) R.string.history_group_expanded else R.string.history_group_collapsed)
-    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth()
-        .padding(start = if (isMonth) 12.dp else 0.dp)
-        .semantics { stateDescription = description },
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.background) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, Modifier.weight(1f), fontWeight = FontWeight.Bold,
-                style = if (isMonth) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge)
-            Text(stringResource(R.string.history_group_count, count),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Icon(Icons.Rounded.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
+private fun HistoryFilterBar(groups: List<HistoryYear>, year: Int, month: Int, count: Int,
+    locale: java.util.Locale, selectYear: (Int) -> Unit, selectMonth: (Int) -> Unit) {
+    var yearMenu by remember { mutableStateOf(false) }
+    var monthMenu by remember { mutableStateOf(false) }
+    val months = groups.first { it.year == year }.months
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box {
+            FilterChip(selected = true, onClick = { yearMenu = true },
+                label = { Text(stringResource(R.string.history_group_year, year)) },
+                trailingIcon = { Icon(Icons.Rounded.ExpandMore, contentDescription = null) })
+            DropdownMenu(yearMenu, onDismissRequest = { yearMenu = false }) {
+                groups.forEach { option -> DropdownMenuItem(
+                    text = { Text(stringResource(R.string.history_group_year, option.year)) },
+                    onClick = { yearMenu = false; selectYear(option.year) }) }
+            }
         }
+        Box {
+            FilterChip(selected = true, onClick = { monthMenu = true },
+                label = { Text(Month.of(month).getDisplayName(TextStyle.FULL, locale)) },
+                trailingIcon = { Icon(Icons.Rounded.ExpandMore, contentDescription = null) })
+            DropdownMenu(monthMenu, onDismissRequest = { monthMenu = false }) {
+                months.forEach { option -> DropdownMenuItem(
+                    text = { Text(Month.of(option.month).getDisplayName(TextStyle.FULL, locale)) },
+                    onClick = { monthMenu = false; selectMonth(option.month) }) }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text(stringResource(R.string.history_group_count, count),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -28,7 +28,7 @@ class RideMeterUiTest {
         compose.onNodeWithText(context.getString(R.string.ui_heart_rate)).performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.chart_hr)).assertExists()
         compose.onNodeWithText(context.getString(R.string.cadence)).performClick()
-        compose.onNodeWithText(context.getString(R.string.history_no_data)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.value_placeholder)).assertExists()
         compose.onNodeWithText(context.getString(R.string.ui_power)).performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.chart_power)).assertExists()
         compose.runOnIdle { assertSame(power, state.charts.power); assertSame(cadence, state.charts.cadence) }

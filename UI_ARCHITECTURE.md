@@ -100,6 +100,15 @@ component signatures, state sources and event paths remain unchanged. Use shared
 RideLabCard/MetricTile/StatusPill/SettingRow for the same surface/spacing hierarchy.
 See UI_POLISH_VERIFICATION.md for callback, navigation and visual smoke checks.
 
+The compact meter polish keeps the same screen contracts while using white light-mode
+cards on a pale tinted background and transparent list rows. Home moves its guidance
+into the app bar and presents workouts/profile values as cards. Ride keeps power,
+heart rate, cadence, a compact empty chart and manual ERG visible with less scrolling.
+History uses compact year/month filter chips and emphasized power/heart-rate summaries.
+AI is a top-level tab with segmented mode selection, preset chips and an on-demand
+data-scope dialog. Settings groups overlay, appearance/language and direct history
+export/restore entry points; document launchers still call HistoryViewModel.
+
 Ride page live curves use a bounded five-minute LiveRideTrend in DevicesViewModel,
 sampling existing fresh sensor state once per second while the Activity is visible.
 RideRoute passes immutable chart state to LiveRideCharts. This UI buffer is not

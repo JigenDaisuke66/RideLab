@@ -616,4 +616,11 @@
     <string name="ai_compatible_report_wait">レポート生成中 · 経過 %1$d 秒</string>
     <string name="ai_compatible_evidence">端末内集計の根拠（%1$d）</string>
     <string name="ai_history_basis">分析対象：完了ライド %1$d 件、最近の詳細 %2$d 件、FTP 記録の変化 %3$d 件。端末の集計のみ送信し、秒単位のデータは含みません。</string>
+    <string name="value_placeholder">--</string>
+    <string name="ui_overlay">フローティング表示</string>
+    <string name="ui_appearance_language">外観と言語</string>
+    <string name="ui_export_file_zip">CSV · ZIP ファイル</string>
+    <string name="ui_export_file_backup">完全バックアップ · RIDELAB</string>
+    <string name="ui_restore_merge">ファイルを選択して統合</string>
+    <string name="ai_analysis_data_info">データ範囲とプライバシー</string>
 </resources>
