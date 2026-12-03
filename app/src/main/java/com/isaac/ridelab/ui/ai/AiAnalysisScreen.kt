@@ -3,13 +3,16 @@ package com.isaac.ridelab.ui.ai
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -47,49 +50,89 @@ internal fun AiAnalysisScreen(ui: AiAnalysisUiState, question: (String) -> Unit,
         confirmButton = { TextButton(onClick = { showDataInfo = false }) {
             Text(stringResource(R.string.erg_confirm))
         } })
-    Scaffold(modifier = Modifier.fillMaxSize().imePadding(), topBar = {
-        TopAppBar(windowInsets = WindowInsets(0, 0, 0, 0),
-            title = { Text(stringResource(R.string.ai_analysis_title), fontWeight = FontWeight.Bold) })
-    }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize().imePadding(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                title = { Text(stringResource(R.string.ai_analysis_title), fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             settings()
-            AnalysisModePicker(ui.mode, !ui.running, mode)
-            TextButton(onClick = { showDataInfo = true }, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.ai_analysis_data_info))
-            }
-            SkillPicker(ui.skill, !ui.running, skill)
-            Text(stringResource(skillDescription(ui.skill)), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(ui.question, question, enabled = !ui.running, modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.ai_analysis_question)) },
-                placeholder = { Text(stringResource(R.string.ai_analysis_example)) }, minLines = 2, maxLines = 5)
-            if (ui.running) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(if (ui.cancelling) stringResource(R.string.ai_analysis_cancelling)
-                    else if (ui.mode == AiAnalysisMode.COMPATIBLE && ui.requestIndex == 0) stringResource(R.string.ai_compatible_running)
-                    else if (ui.mode == AiAnalysisMode.COMPATIBLE) stringResource(R.string.ai_compatible_report_wait, ui.elapsedSeconds)
-                    else if (ui.requestIndex == 0) stringResource(R.string.ai_analysis_running)
-                    else stringResource(if (ui.generatingReport) R.string.ai_analysis_report_wait else R.string.ai_analysis_model_wait,
-                        ui.requestIndex, ui.elapsedSeconds))
-                OutlinedButton(onClick = cancel, enabled = !ui.cancelling, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.ai_analysis_stop))
+            RideLabCard(Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(R.string.ai_analysis_mode), style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold)
+                        TextButton(onClick = { showDataInfo = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            modifier = Modifier.heightIn(min = 32.dp)) {
+                            Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.ai_analysis_data_info), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    AnalysisModePicker(ui.mode, !ui.running, mode)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                    SkillPicker(ui.skill, !ui.running, skill)
+                    Text(stringResource(skillDescription(ui.skill)), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(
+                        ui.question, question, enabled = !ui.running, modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        label = { Text(stringResource(R.string.ai_analysis_question)) },
+                        placeholder = { Text(stringResource(R.string.ai_analysis_example)) },
+                        minLines = 2, maxLines = 5
+                    )
+                    if (ui.running) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Text(if (ui.cancelling) stringResource(R.string.ai_analysis_cancelling)
+                            else if (ui.mode == AiAnalysisMode.COMPATIBLE && ui.requestIndex == 0) stringResource(R.string.ai_compatible_running)
+                            else if (ui.mode == AiAnalysisMode.COMPATIBLE) stringResource(R.string.ai_compatible_report_wait, ui.elapsedSeconds)
+                            else if (ui.requestIndex == 0) stringResource(R.string.ai_analysis_running)
+                            else stringResource(if (ui.generatingReport) R.string.ai_analysis_report_wait else R.string.ai_analysis_model_wait,
+                                ui.requestIndex, ui.elapsedSeconds),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = cancel, enabled = !ui.cancelling,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp)) {
+                            Text(stringResource(R.string.ai_analysis_stop))
+                        }
+                    } else Button(
+                        onClick = analyze, enabled = ui.question.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.ai_analysis_start), fontWeight = FontWeight.SemiBold)
+                    }
                 }
-            } else Button(onClick = analyze, enabled = ui.question.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.ai_analysis_start))
             }
             ui.provider?.let { Text(stringResource(R.string.ai_analysis_provider, stringResource(providerTitle(it))),
-                style = MaterialTheme.typography.labelMedium) }
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             ui.error?.let { error ->
-                val requestTimedOut = error == AiAnalysisError.API && ui.apiProblem == com.isaac.ridelab.ai.AiProblem.TIMEOUT
-                Text(if (requestTimedOut) stringResource(R.string.ai_analysis_request_timeout, ui.requestIndex)
-                    else stringResource(analysisError(error)), color = MaterialTheme.colorScheme.error)
-                ui.apiProblem?.takeIf { !requestTimedOut }?.let { Text(stringResource(problemTitle(it)), color = MaterialTheme.colorScheme.error) }
-                ui.httpStatus?.let { Text(stringResource(R.string.ai_http_status, it)) }
-                ui.diagnostic?.let { Text(stringResource(R.string.ai_error_detail, it),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val requestTimedOut = error == AiAnalysisError.API && ui.apiProblem == com.isaac.ridelab.ai.AiProblem.TIMEOUT
+                        Text(if (requestTimedOut) stringResource(R.string.ai_analysis_request_timeout, ui.requestIndex)
+                            else stringResource(analysisError(error)), color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Medium)
+                        ui.apiProblem?.takeIf { !requestTimedOut }?.let { Text(stringResource(problemTitle(it)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        ui.httpStatus?.let { Text(stringResource(R.string.ai_http_status, it), style = MaterialTheme.typography.bodySmall) }
+                        ui.diagnostic?.let { Text(stringResource(R.string.ai_error_detail, it),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
             }
             ui.answer?.let { answer ->
                 answer.basis?.let { basis ->
@@ -118,16 +161,13 @@ internal fun AiAnalysisScreen(ui: AiAnalysisUiState, question: (String) -> Unit,
 
 @Composable
 private fun AnalysisModePicker(selected: AiAnalysisMode, enabled: Boolean, select: (AiAnalysisMode) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.ai_analysis_mode), style = MaterialTheme.typography.labelLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            AiAnalysisMode.entries.forEachIndexed { index, option ->
-                SegmentedButton(selected == option, { select(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, AiAnalysisMode.entries.size),
-                    enabled = enabled, modifier = Modifier.weight(1f),
-                    label = { Text(stringResource(if (option == AiAnalysisMode.COMPATIBLE)
-                        R.string.ai_mode_compatible else R.string.ai_mode_tools)) })
-            }
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        AiAnalysisMode.entries.forEachIndexed { index, option ->
+            SegmentedButton(selected == option, { select(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, AiAnalysisMode.entries.size),
+                enabled = enabled, modifier = Modifier.weight(1f),
+                label = { Text(stringResource(if (option == AiAnalysisMode.COMPATIBLE)
+                    R.string.ai_mode_compatible else R.string.ai_mode_tools)) })
         }
     }
 }

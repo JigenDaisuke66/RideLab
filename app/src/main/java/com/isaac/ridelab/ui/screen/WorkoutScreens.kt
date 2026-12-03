@@ -2,20 +2,35 @@ package com.isaac.ridelab.ui.screen
 
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.isaac.ridelab.R
 import com.isaac.ridelab.ble.control.TrainerControlState
 import com.isaac.ridelab.workout.*
+import com.isaac.ridelab.ui.theme.RideColors
 import com.isaac.ridelab.ui.theme.RideLabCard
+import com.isaac.ridelab.ui.theme.StatusPill
 
 internal fun workoutName(id: WorkoutId) = when (id) {
     WorkoutId.RECOVERY_30 -> R.string.workout_recovery
@@ -45,6 +60,7 @@ private fun workoutTime(ms: Long): String {
     return stringResource(R.string.ride_elapsed, s / 3600, s / 60 % 60, s % 60)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: () -> Unit,
     settings: () -> Unit, start: (WorkoutId) -> Unit, modifier: Modifier = Modifier,
@@ -63,59 +79,164 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
             confirm = false; view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); start(definition.id)
         }) { Text(stringResource(R.string.workout_start)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.erg_cancel)) } })
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item {
-            TextButton(onClick = { if (selected != null) selected = null else close() }) { Text(stringResource(R.string.back)) }
-            Text(stringResource(definition?.id?.let(::workoutName) ?: R.string.workout_library), style = MaterialTheme.typography.headlineMedium)
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(definition?.id?.let(::workoutName) ?: R.string.workout_library),
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { if (selected != null) selected = null else close() }) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
         }
-        if (definition == null) {
-            item { Text(stringResource(R.string.workout_library_note)) }
-            BuiltInWorkouts.all.forEach { workout -> item {
-                RideLabCard(Modifier.fillMaxWidth(), onClick = { selected = workout.id }) {
-                    Text(stringResource(workoutName(workout.id)), style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(workoutPurpose(workout.id)), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (workout.rampTest) stringResource(R.string.workout_ramp_duration)
-                        else stringResource(R.string.workout_duration, workout.steps.sumOf { it.durationSeconds } / 60))
+    ) { innerPadding ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(innerPadding),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (definition == null) {
+                item {
+                    Text(
+                        stringResource(R.string.workout_library_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
                 }
-            } }
-        } else {
-            item {
-                Text(stringResource(workoutPurpose(definition.id)))
-                Text(if (definition.rampTest) stringResource(R.string.workout_ramp_duration)
-                    else stringResource(R.string.workout_duration, definition.steps.sumOf { it.durationSeconds } / 60))
-                if (definition.requiresFtp) {
-                    DetailMetricRow(stringResource(R.string.workout_reference_ftp), ftp.ftp?.let {
-                        stringResource(R.string.power_value, it)
-                    } ?: stringResource(R.string.history_no_data))
-                    Text(stringResource(R.string.workout_snapshot_note), style = MaterialTheme.typography.bodySmall)
-                }
-                if (profile != null && control.capabilities.automaticErg)
-                    Text(stringResource(R.string.workout_clamp_note, profile.minErgWatts,
-                        profile.maxErgWatts), style = MaterialTheme.typography.bodySmall)
-                if (!control.capabilities.automaticErg) TrainerControlSummary(control)
-            }
-            definition.steps.forEachIndexed { index, step -> item {
-                RideLabCard(Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.workout_preview_step, index + 1, stringResource(stepName(step.type))))
-                    val watts = if (profile != null && (!definition.requiresFtp || ftp.ftp != null)) workoutWatts(step.target, ftp.ftp, profile) else null
-                    DetailMetricRow(workoutTime(step.durationSeconds * 1000L),
-                        watts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data))
-                    (step.target as? WorkoutTarget.FtpPercent)?.let {
-                        Text(stringResource(R.string.workout_percent, it.fraction * 100), style = MaterialTheme.typography.labelMedium)
+                BuiltInWorkouts.all.forEach { workout ->
+                    item {
+                        RideLabCard(Modifier.fillMaxWidth(), onClick = { selected = workout.id }) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(stringResource(workoutName(workout.id)),
+                                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(workoutPurpose(workout.id)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Icon(Icons.Rounded.Schedule, contentDescription = null,
+                                            modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Text(
+                                            if (workout.rampTest) stringResource(R.string.workout_ramp_duration)
+                                            else stringResource(R.string.workout_duration, workout.steps.sumOf { it.durationSeconds } / 60),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                }
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            WorkoutProfileBar(workout, Modifier.fillMaxWidth().height(28.dp))
+                        }
                     }
                 }
-            } }
-            if (definition.rampTest) item { Text(stringResource(if (definition.fixedRamp != null)
-                R.string.workout_initial_ftp_protocol else R.string.workout_ramp_protocol)) }
-            item {
-                if (definition.requiresFtp && ftp.ftp == null) {
-                    Text(stringResource(R.string.workout_ftp_required))
-                    TextButton(onClick = settings) { Text(stringResource(R.string.ftp_settings)) }
+            } else {
+                item {
+                    RideLabCard(Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            WorkoutProfileBar(definition, Modifier.fillMaxWidth().height(42.dp))
+                            Text(stringResource(workoutPurpose(definition.id)), style = MaterialTheme.typography.bodyMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Rounded.Schedule, contentDescription = null,
+                                    modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    if (definition.rampTest) stringResource(R.string.workout_ramp_duration)
+                                    else stringResource(R.string.workout_duration, definition.steps.sumOf { it.durationSeconds } / 60),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            if (definition.requiresFtp) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                DetailMetricRow(stringResource(R.string.workout_reference_ftp), ftp.ftp?.let {
+                                    stringResource(R.string.power_value, it)
+                                } ?: stringResource(R.string.history_no_data))
+                                Text(stringResource(R.string.workout_snapshot_note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (profile != null && control.capabilities.automaticErg) {
+                                Text(stringResource(R.string.workout_clamp_note, profile.minErgWatts, profile.maxErgWatts),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (!control.capabilities.automaticErg) TrainerControlSummary(control)
+                            if (definition.rampTest) {
+                                Text(stringResource(if (definition.fixedRamp != null)
+                                    R.string.workout_initial_ftp_protocol else R.string.workout_ramp_protocol),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                 }
-                if (!trainerReady) Text(stringResource(R.string.workout_trainer_required))
-                Button(enabled = allowed, onClick = { confirm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.workout_start))
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (definition.requiresFtp && ftp.ftp == null) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(stringResource(R.string.workout_ftp_required),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f))
+                                TextButton(onClick = settings) { Text(stringResource(R.string.ftp_settings)) }
+                            }
+                        }
+                        if (!trainerReady) {
+                            Text(stringResource(R.string.workout_trainer_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Button(
+                            enabled = allowed,
+                            onClick = { confirm = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.workout_start), fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+                definition.steps.forEachIndexed { index, step ->
+                    item {
+                        RideLabCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(stringResource(R.string.workout_preview_step, index + 1, stringResource(stepName(step.type))),
+                                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    (step.target as? WorkoutTarget.FtpPercent)?.let {
+                                        Text(stringResource(R.string.workout_percent, it.fraction * 100),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                val watts = if (profile != null && (!definition.requiresFtp || ftp.ftp != null)) workoutWatts(step.target, ftp.ftp, profile) else null
+                                DetailMetricRow(workoutTime(step.durationSeconds * 1000L),
+                                    watts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -123,46 +244,108 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
 }
 
 @Composable
-internal fun WorkoutProgress(state: WorkoutState, settings: () -> Unit) {
-    val definition = state.definition ?: return
-    RideLabCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(workoutName(definition.id)), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(when (state.phase) {
-            WorkoutPhase.IDLE -> R.string.workout_idle
-            WorkoutPhase.PREPARING -> R.string.workout_preparing
-            WorkoutPhase.ACTIVE -> R.string.workout_active
-            WorkoutPhase.PAUSED -> R.string.workout_paused
-            WorkoutPhase.COMPLETED -> R.string.workout_completed
-            WorkoutPhase.CANCELLED -> R.string.workout_cancelled
-            WorkoutPhase.ERROR -> R.string.workout_error
-        }), color = MaterialTheme.colorScheme.primary)
-        state.step?.let { step ->
-            Text(if (definition.rampTest) stringResource(R.string.workout_ramp_index, state.stepIndex + 1)
-                else stringResource(R.string.workout_index, state.stepIndex + 1, definition.steps.size))
-            Text(stringResource(stepName(step.type)))
-            DetailMetricRow(stringResource(R.string.workout_target), state.targetWatts?.let {
-                stringResource(R.string.power_value, it)
-            } ?: stringResource(R.string.history_no_data))
-            DetailMetricRow(stringResource(R.string.workout_remaining), workoutTime(state.remainingMs))
-            DetailMetricRow(stringResource(R.string.workout_elapsed), workoutTime(state.elapsedMs))
-            state.nextStep?.let { next ->
-                Text(stringResource(R.string.workout_next, stringResource(stepName(next.type)),
-                    state.nextWatts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data),
-                    workoutTime(next.durationSeconds * 1000L)), style = MaterialTheme.typography.bodySmall)
+private fun WorkoutProfileBar(definition: WorkoutDefinition, modifier: Modifier = Modifier) {
+    val segments = remember(definition) {
+        val base = definition.steps.map { step ->
+            val intensity = when (val t = step.target) {
+                is WorkoutTarget.FtpPercent -> t.fraction
+                is WorkoutTarget.Ramp -> (t.startFraction + t.endFraction) / 2.0
+                is WorkoutTarget.AbsolutePower -> (t.watts / 220.0).coerceIn(0.35, 1.15)
+                WorkoutTarget.FreeRide -> 0.55
+            }
+            step.durationSeconds.toFloat() to intensity.toFloat()
+        }.toMutableList()
+        if (definition.rampTest) {
+            listOf(0.75f, 0.90f, 1.05f, 1.20f, 1.35f).forEach { level ->
+                base.add(90f to level)
             }
         }
-        state.issue?.let { issue ->
-            Text(stringResource(when (issue) {
-                WorkoutIssue.FTP_REQUIRED -> R.string.workout_ftp_required
-                WorkoutIssue.TRAINER_UNAVAILABLE -> R.string.workout_disconnected
-                WorkoutIssue.CONTROL_FAILED -> R.string.workout_control_failed
-                WorkoutIssue.RESULT_FAILED -> R.string.workout_result_failed
-                WorkoutIssue.RIDE_FAILED -> R.string.workout_ride_failed
-            }), color = MaterialTheme.colorScheme.error)
-            if (issue == WorkoutIssue.FTP_REQUIRED) TextButton(onClick = settings) { Text(stringResource(R.string.ftp_settings)) }
+        base
+    }
+    val totalWeight = remember(segments) { segments.sumOf { it.first.toDouble() }.toFloat().coerceAtLeast(1f) }
+    val maxIntensity = remember(segments) { maxOf(1.1f, segments.maxOfOrNull { it.second } ?: 1.1f) }
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    Canvas(modifier) {
+        val gap = 2.dp.toPx()
+        val usableWidth = (size.width - gap * (segments.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
+        val radius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+        var x = 0f
+        segments.forEach { (weight, intensity) ->
+            val w = (weight / totalWeight * usableWidth).coerceAtLeast(3.dp.toPx())
+            val h = ((intensity / maxIntensity).coerceIn(0.22f, 1f) * size.height)
+            val zoneIdx = when {
+                intensity < 0.55f -> 0
+                intensity < 0.75f -> 1
+                intensity < 0.90f -> 2
+                intensity < 1.05f -> 3
+                intensity < 1.20f -> 4
+                else -> 5
+            }
+            val barColor = RideColors.powerZones.getOrElse(zoneIdx) { RideColors.accent }
+            drawRoundRect(trackColor, Offset(x, 0f), Size(w, size.height), radius)
+            drawRoundRect(barColor.copy(alpha = 0.85f), Offset(x, size.height - h), Size(w, h), radius)
+            x += w + gap
         }
-        if (state.phase in setOf(WorkoutPhase.ACTIVE, WorkoutPhase.PAUSED)) {
-            Text(stringResource(R.string.workout_pause_note), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+internal fun WorkoutProgress(state: WorkoutState, settings: () -> Unit) {
+    val definition = state.definition ?: return
+    val isActive = state.phase == WorkoutPhase.ACTIVE
+    RideLabCard(Modifier.fillMaxWidth(), accentGlow = if (isActive) MaterialTheme.colorScheme.primary else null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(workoutName(definition.id)), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                StatusPill(stringResource(when (state.phase) {
+                    WorkoutPhase.IDLE -> R.string.workout_idle
+                    WorkoutPhase.PREPARING -> R.string.workout_preparing
+                    WorkoutPhase.ACTIVE -> R.string.workout_active
+                    WorkoutPhase.PAUSED -> R.string.workout_paused
+                    WorkoutPhase.COMPLETED -> R.string.workout_completed
+                    WorkoutPhase.CANCELLED -> R.string.workout_cancelled
+                    WorkoutPhase.ERROR -> R.string.workout_error
+                }), active = isActive, pulse = isActive)
+            }
+            state.step?.let { step ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(stepName(step.type)), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(if (definition.rampTest) stringResource(R.string.workout_ramp_index, state.stepIndex + 1)
+                        else stringResource(R.string.workout_index, state.stepIndex + 1, definition.steps.size),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val stepTotalMs = (step.durationSeconds * 1000L).coerceAtLeast(1L)
+                val stepProgress = (1f - state.remainingMs.toFloat() / stepTotalMs).coerceIn(0f, 1f)
+                ShareBar(stepProgress, MaterialTheme.colorScheme.primary)
+                DetailMetricRow(stringResource(R.string.workout_target), state.targetWatts?.let {
+                    stringResource(R.string.power_value, it)
+                } ?: stringResource(R.string.history_no_data))
+                DetailMetricRow(stringResource(R.string.workout_remaining), workoutTime(state.remainingMs))
+                DetailMetricRow(stringResource(R.string.workout_elapsed), workoutTime(state.elapsedMs))
+                state.nextStep?.let { next ->
+                    Text(stringResource(R.string.workout_next, stringResource(stepName(next.type)),
+                        state.nextWatts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data),
+                        workoutTime(next.durationSeconds * 1000L)), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            state.issue?.let { issue ->
+                Text(stringResource(when (issue) {
+                    WorkoutIssue.FTP_REQUIRED -> R.string.workout_ftp_required
+                    WorkoutIssue.TRAINER_UNAVAILABLE -> R.string.workout_disconnected
+                    WorkoutIssue.CONTROL_FAILED -> R.string.workout_control_failed
+                    WorkoutIssue.RESULT_FAILED -> R.string.workout_result_failed
+                    WorkoutIssue.RIDE_FAILED -> R.string.workout_ride_failed
+                }), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (issue == WorkoutIssue.FTP_REQUIRED) TextButton(onClick = settings) { Text(stringResource(R.string.ftp_settings)) }
+            }
+            if (state.phase in setOf(WorkoutPhase.ACTIVE, WorkoutPhase.PAUSED)) {
+                Text(stringResource(R.string.workout_pause_note), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

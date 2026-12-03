@@ -2,7 +2,12 @@ package com.isaac.ridelab.ui.shared
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,13 +29,36 @@ internal fun OverlayControl(state: com.isaac.ridelab.ui.overlay.RideOverlayState
         !active -> R.string.overlay_need_ride
         else -> R.string.overlay_permission_note
     })
-    Column(Modifier.fillMaxWidth()) {
-        Button(onClick = if (visible) disable else enable, enabled = active, modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Button(
+            onClick = if (visible) disable else enable,
+            enabled = active,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Icon(Icons.Rounded.PictureInPictureAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
             Text(stringResource(if (visible) R.string.overlay_disable else R.string.overlay_enable))
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { settings = true }) { Text(stringResource(R.string.overlay_adjust)) }
-        TextButton(onClick = { help = true }) { Text(stringResource(R.string.ui_help)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { settings = true },
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.overlay_adjust))
+            }
+            OutlinedButton(
+                onClick = { help = true },
+                modifier = Modifier.heightIn(min = 44.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ui_help))
+            }
         }
     }
     if (settings) OverlaySettingsDialog(preferences, save) { settings = false }

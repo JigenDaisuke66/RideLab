@@ -24,6 +24,7 @@ import com.isaac.ridelab.data.model.ThemeMode
 import com.isaac.ridelab.data.model.ThemePalette
 import com.isaac.ridelab.ui.theme.SettingRow
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, modifier: Modifier,
     extras: @Composable () -> Unit = {}) {
@@ -34,8 +35,9 @@ internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, 
     var editLanguage by rememberSaveable { mutableStateOf(false) }
     var editAppearance by rememberSaveable { mutableStateOf(false) }
     if (editLanguage) AlertDialog(onDismissRequest = { editLanguage = false },
-        title = { Text(stringResource(R.string.ui_language)) },
-        text = { Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+        title = { Text(stringResource(R.string.ui_language), fontWeight = FontWeight.SemiBold) },
+        text = { Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AppLanguage.entries.forEach { option ->
                 LanguageOption(languageTitle(option), ui.language == option) {
                     language(option.tag); editLanguage = false
@@ -44,7 +46,7 @@ internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, 
         } },
         confirmButton = { TextButton(onClick = { editLanguage = false }) { Text(stringResource(R.string.erg_confirm)) } })
     if (editAppearance) AlertDialog(onDismissRequest = { editAppearance = false },
-        title = { Text(stringResource(R.string.appearance_title)) },
+        title = { Text(stringResource(R.string.appearance_title), fontWeight = FontWeight.SemiBold) },
         text = { Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
             AppearanceControls(ui.appearance, actions.appearance)
         } },
@@ -54,47 +56,66 @@ internal fun SettingsDestination(ui: SettingsUiState, actions: SettingsActions, 
     if (editWeight) WeightDialog(state, { value -> saveWeight(value) { editWeight = false } }, { editWeight = false })
     var edit by rememberSaveable { mutableStateOf(false) }
     if (edit) SettingsScreen(state, { save(it) { edit = false } }, { edit = false })
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        item { Text(stringResource(R.string.ftp_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
-        item {
-            SettingsSection(R.string.ui_profile) {
-                SettingRow(stringResource(R.string.ftp_label), state.ftp?.let { stringResource(R.string.power_value, it) }
-                    ?: stringResource(R.string.history_no_data), { edit = true })
-                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
-                SettingRow(stringResource(R.string.body_weight), state.weightKg?.let { stringResource(R.string.weight_value, it) }
-                    ?: stringResource(R.string.history_no_data), { editWeight = true })
-                if (state.failed) Text(stringResource(R.string.ftp_error), color = MaterialTheme.colorScheme.error)
-            }
+
+    val themeName = stringResource(when (ui.appearance.theme) {
+        ThemePalette.MINT -> R.string.theme_mint
+        ThemePalette.BLUE -> R.string.theme_blue
+        ThemePalette.VIOLET -> R.string.theme_violet
+        ThemePalette.AMBER -> R.string.theme_amber
+        ThemePalette.ROSE -> R.string.theme_rose
+    })
+    val modeName = stringResource(when (ui.appearance.mode) {
+        ThemeMode.LIGHT -> R.string.theme_mode_light
+        ThemeMode.DARK -> R.string.theme_mode_dark
+        ThemeMode.SYSTEM -> R.string.theme_mode_system
+    })
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                title = { Text(stringResource(R.string.ftp_settings), fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
         }
-        item {
-            SettingsSection(R.string.ui_overlay) {
-                OverlayControl(ui.overlay, ui.overlayAvailable, actions.enableOverlay, actions.disableOverlay, ui.overlayPreferences, actions.saveOverlay)
+    ) { innerPadding ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(innerPadding),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            item {
+                SettingsSection(R.string.ui_profile, padded = false) {
+                    SettingRow(stringResource(R.string.ftp_label), state.ftp?.let { stringResource(R.string.power_value, it) }
+                        ?: stringResource(R.string.history_no_data), { edit = true })
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+                    SettingRow(stringResource(R.string.body_weight), state.weightKg?.let { stringResource(R.string.weight_value, it) }
+                        ?: stringResource(R.string.history_no_data), { editWeight = true })
+                    if (state.failed) Text(stringResource(R.string.ftp_error), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                }
             }
-        }
-        item {
-            SettingsSection(R.string.ui_appearance_language) {
-                SettingRow(stringResource(R.string.appearance_theme),
-                    stringResource(when (ui.appearance.theme) {
-                        ThemePalette.MINT -> R.string.theme_mint
-                        ThemePalette.BLUE -> R.string.theme_blue
-                        ThemePalette.VIOLET -> R.string.theme_violet
-                        ThemePalette.AMBER -> R.string.theme_amber
-                        ThemePalette.ROSE -> R.string.theme_rose
-                    }), { editAppearance = true })
-                Text(stringResource(when (ui.appearance.mode) {
-                    ThemeMode.LIGHT -> R.string.theme_mode_light
-                    ThemeMode.DARK -> R.string.theme_mode_dark
-                    ThemeMode.SYSTEM -> R.string.theme_mode_system
-                }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
-                SettingRow(stringResource(R.string.ui_language), stringResource(languageTitle(ui.language)),
-                    { editLanguage = true })
+            item {
+                SettingsSection(R.string.ui_overlay, padded = true) {
+                    OverlayControl(ui.overlay, ui.overlayAvailable, actions.enableOverlay, actions.disableOverlay, ui.overlayPreferences, actions.saveOverlay)
+                }
             }
-        }
-        item {
-            SettingsSection(R.string.ui_data_management) {
-                extras()
+            item {
+                SettingsSection(R.string.ui_appearance_language, padded = false) {
+                    SettingRow(stringResource(R.string.appearance_theme), "$themeName · $modeName", { editAppearance = true })
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+                    SettingRow(stringResource(R.string.ui_language), stringResource(languageTitle(ui.language)),
+                        { editLanguage = true })
+                }
             }
+            item {
+                SettingsSection(R.string.ui_data_management, padded = false) {
+                    extras()
+                }
+            }
+            item { Spacer(Modifier.height(12.dp)) }
         }
     }
 }
@@ -111,12 +132,21 @@ private fun languageTitle(language: AppLanguage): Int = when (language) {
 }
 
 @Composable
-private fun SettingsSection(title: Int, content: @Composable ColumnScope.() -> Unit) {
-    RideLabCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+private fun SettingsSection(title: Int, padded: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+        RideLabCard(
+            Modifier.fillMaxWidth(),
+            contentPadding = if (padded) PaddingValues(16.dp) else PaddingValues(vertical = 4.dp)
+        ) {
+            Column(content = content)
+        }
     }
 }
 

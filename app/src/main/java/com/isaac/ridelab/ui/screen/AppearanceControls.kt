@@ -24,8 +24,7 @@ private val ThemePalette.title: Int get() = when (this) {
 }
 @Composable
 internal fun AppearanceControls(appearance: Appearance, onAction: (AppearanceAction) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 FilterChip(selected = appearance.mode == mode,

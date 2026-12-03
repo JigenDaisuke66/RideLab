@@ -9,9 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -113,9 +119,12 @@ internal fun RideControls(
             if (state.ongoing) {
                 Button(onClick = { if (state.phase == RidePhase.PAUSED) resume() else pause() },
                     enabled = ready, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    shape = MaterialTheme.shapes.medium) {
+                    shape = RoundedCornerShape(16.dp)) {
+                    Icon(if (state.phase == RidePhase.PAUSED) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                        contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(stringResource(if (state.phase == RidePhase.PAUSED) R.string.ride_resume else R.string.ride_pause),
-                        textAlign = TextAlign.Center)
+                        fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }
             }
             Button(
@@ -127,13 +136,16 @@ internal fun RideControls(
                 },
                 enabled = ready && state.phase !in setOf(RidePhase.STARTING, RidePhase.STOPPING),
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(16.dp),
                 colors = if (state.ongoing) {
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.error)
                 } else ButtonDefaults.buttonColors()
             ) {
+                Icon(if (state.ongoing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                    contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(stringResource(if (state.ongoing) R.string.ride_end else R.string.ride_start),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center)

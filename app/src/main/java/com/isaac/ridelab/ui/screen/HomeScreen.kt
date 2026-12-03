@@ -5,11 +5,17 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import com.isaac.ridelab.ui.theme.MetricValueText
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -17,9 +23,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
-import androidx.compose.material.icons.rounded.MoreVert
+import com.isaac.ridelab.ui.theme.RideColors
 import com.isaac.ridelab.ui.theme.StatusPill
 import com.isaac.ridelab.ui.theme.RideLabCard
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +60,8 @@ fun HomeScreen(
     openRide: () -> Unit,
     openHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    openWorkouts: () -> Unit = {}
+    openWorkouts: () -> Unit = {},
+    openSettings: () -> Unit = {}
 ) {
     val latest = history.rides.firstOrNull {
         it.session.status == StoredRideStatus.COMPLETED
@@ -83,15 +92,36 @@ fun HomeScreen(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)) }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(
-            start = 24.dp, end = 24.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 24.dp),
+            start = 20.dp, end = 20.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
-                RideLabCard(Modifier.fillMaxWidth()) {
-                    CompactDeviceRow(stringResource(R.string.role_trainer), trainer.device?.name,
-                        trainerConnected, selectTrainer, disconnectTrainer)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
-                    CompactDeviceRow(stringResource(R.string.ui_heart_rate), hr.device?.name,
-                        hrConnected, selectHr, disconnectHr)
+                RideLabCard(
+                    Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    accentGlow = if (trainerConnected) MaterialTheme.colorScheme.primary else null
+                ) {
+                    CompactDeviceRow(
+                        title = stringResource(R.string.role_trainer),
+                        deviceName = trainer.device?.name,
+                        connected = trainerConnected,
+                        icon = Icons.AutoMirrored.Rounded.DirectionsBike,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onSelect = selectTrainer,
+                        onDisconnect = disconnectTrainer
+                    )
+                    HorizontalDivider(
+                        Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)
+                    )
+                    CompactDeviceRow(
+                        title = stringResource(R.string.ui_heart_rate),
+                        deviceName = hr.device?.name,
+                        connected = hrConnected,
+                        icon = Icons.Rounded.FavoriteBorder,
+                        accentColor = RideColors.heartRate,
+                        onSelect = selectHr,
+                        onDisconnect = disconnectHr
+                    )
                 }
             }
             item {
@@ -101,6 +131,8 @@ fun HomeScreen(
                         if (ride.ongoing) openRide() else start()
                     }, enabled = startEnabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(when (ride.phase) {
                             RidePhase.ACTIVE, RidePhase.PAUSED -> R.string.ui_return_ride
                             RidePhase.STARTING -> R.string.ride_starting
@@ -109,32 +141,50 @@ fun HomeScreen(
                         }), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                     }
                     if (!trainerConnected) Text(stringResource(R.string.ui_trainer_needed),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp))
                     if (!ready) Text(stringResource(R.string.ride_service_waiting),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp))
                 }
             }
             item {
                 RideLabCard(Modifier.fillMaxWidth(), onClick = openWorkouts) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Rounded.Event, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary)
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.Event, contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            }
+                        }
                         Text(stringResource(R.string.workout_library), Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
                     }
                 }
             }
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    MetricCard(stringResource(R.string.ftp_label),
-                        ftp.ftp?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data),
-                        Modifier.weight(1f))
-                    MetricCard(stringResource(R.string.body_weight),
-                        ftp.weightKg?.let { stringResource(R.string.weight_value, it) } ?: stringResource(R.string.history_no_data),
-                        Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MetricCard(
+                        label = stringResource(R.string.ftp_label),
+                        value = ftp.ftp?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data),
+                        icon = Icons.Rounded.Bolt,
+                        modifier = Modifier.weight(1f),
+                        onClick = openSettings
+                    )
+                    MetricCard(
+                        label = stringResource(R.string.body_weight),
+                        value = ftp.weightKg?.let { stringResource(R.string.weight_value, it) } ?: stringResource(R.string.history_no_data),
+                        icon = Icons.Rounded.FitnessCenter,
+                        modifier = Modifier.weight(1f),
+                        onClick = openSettings
+                    )
                 }
             }
             item {
@@ -181,62 +231,104 @@ private fun CompactDeviceRow(
     title: String,
     deviceName: String?,
     connected: Boolean,
+    icon: ImageVector,
+    accentColor: Color,
     onSelect: () -> Unit,
     onDisconnect: () -> Unit
 ) {
-    var menu by remember { mutableStateOf(false) }
     val view = LocalView.current
-    ListItem(
-        modifier = Modifier.clickable { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onSelect() },
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent
-        ),
-        overlineContent = {
-            Text(text = title)
-        },
-        headlineContent = {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onSelect() }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (connected) accentColor.copy(alpha = 0.14f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            modifier = Modifier.size(40.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (connected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                StatusPill(
+                    stringResource(if (connected) R.string.ui_connected else R.string.ui_disconnected),
+                    active = connected,
+                    activeColor = accentColor
+                )
+            }
             Text(
                 text = deviceName ?: stringResource(R.string.ui_no_device),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-        },
-        supportingContent = {
-            StatusPill(stringResource(if (connected) R.string.ui_connected else R.string.ui_disconnected), connected)
-        },
-        leadingContent = {
-            Icon(
-                imageVector = Icons.Rounded.Bluetooth,
-                contentDescription = null,
-                tint = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        trailingContent = {
-            if (connected) Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.history_more_actions))
-                }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_disconnect), color = MaterialTheme.colorScheme.error) },
-                        onClick = { menu = false; onDisconnect() })
-                }
-            } else {
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-            }
         }
-    )
+        if (connected) {
+            IconButton(onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                onDisconnect()
+            }) {
+                Icon(
+                    Icons.Rounded.LinkOff,
+                    contentDescription = stringResource(R.string.ui_disconnect),
+                    tint = MaterialTheme.colorScheme.error
+                )
+            }
+        } else {
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+        }
+    }
 }
 
 
 @Composable
-private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    Surface(if (onClick == null) modifier else modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            MetricValueText(value, style = MaterialTheme.typography.titleMedium)
+private fun MetricCard(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    Surface(
+        modifier = if (onClick == null) modifier else modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primary)
+                Text(label, style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                if (onClick != null) {
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+                        modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                }
+            }
+            MetricValueText(value, style = MaterialTheme.typography.titleLarge)
         }
     }
 }

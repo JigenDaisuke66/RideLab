@@ -43,12 +43,12 @@ fun HistoryBackupControls(model: HistoryViewModel, direct: Boolean = false) {
             try { csv.launch("RideLab-CSV-${java.time.LocalDate.now()}.zip") }
             catch (error: Exception) { model.backupFailed(error) }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
         SettingRow(stringResource(R.string.backup_export), stringResource(R.string.ui_export_file_backup)) {
             try { export.launch("RideLab-${java.time.LocalDate.now()}.ridelab") }
             catch (error: Exception) { model.backupFailed(error) }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
         SettingRow(stringResource(R.string.backup_restore), stringResource(R.string.ui_restore_merge)) { confirm = true }
     } else Box {
         IconButton(enabled = state.phase != BackupPhase.BUSY, onClick = { menu = true }) {

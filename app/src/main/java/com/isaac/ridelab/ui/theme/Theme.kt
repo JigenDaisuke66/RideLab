@@ -25,6 +25,7 @@ private val DarkColors = darkColorScheme(
     background = RideColors.background, surface = RideColors.surface, surfaceVariant = RideColors.elevated,
     surfaceContainer = Color(0xFF10161D), surfaceContainerHigh = Color(0xFF171F28),
     surfaceContainerHighest = Color(0xFF171F28), surfaceContainerLow = Color(0xFF10161D),
+    surfaceContainerLowest = Color(0xFF10161D),
     onBackground = RideColors.text, onSurface = RideColors.text, onSurfaceVariant = RideColors.secondaryText,
     outline = RideColors.outline, outlineVariant = RideColors.outline,
     error = RideColors.danger, errorContainer = Color(0xFF46151C), onErrorContainer = Color(0xFFFFDADC))
@@ -62,6 +63,7 @@ fun rideColorScheme(palette: ThemePalette, dark: Boolean): ColorScheme {
         surface = palette.panelColor,
         secondaryContainer = lerp(RideColors.elevated, palette.accentColor, .08f),
         surfaceContainer = palette.panelColor, surfaceContainerLow = palette.panelColor,
+        surfaceContainerLowest = palette.panelColor,
         surfaceVariant = lerp(RideColors.elevated, palette.accentColor, .06f),
         surfaceContainerHigh = lerp(RideColors.elevated, palette.accentColor, .06f),
         surfaceContainerHighest = lerp(RideColors.elevated, palette.accentColor, .1f))

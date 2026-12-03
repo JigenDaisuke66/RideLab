@@ -31,7 +31,8 @@ internal fun MetricValueText(
         Row(modifier.clearAndSetSemantics { text = AnnotatedString(value) },
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(number, Modifier.weight(1f, fill = false).alignByBaseline(),
-                style = style, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
+                style = style.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
                 color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(value.substring(split + 1), Modifier.alignByBaseline(),
                 style = MaterialTheme.typography.labelLarge,

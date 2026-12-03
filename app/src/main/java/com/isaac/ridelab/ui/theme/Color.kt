@@ -25,4 +25,9 @@ object RideColors {
     val danger = Color(0xFFFF626D)
     val heartRate = Color(0xFFFF7A84)
     val cadence = Color(0xFFE6B85C)
+
+    /** Display-only colors for the existing seven power zones (Z1..Z7). */
+    val powerZones = listOf(
+        Color(0xFF8FA3B5), Color(0xFF4FA3F7), Color(0xFF3CC57A), Color(0xFFF2C744),
+        Color(0xFFF59244), Color(0xFFF2545B), Color(0xFFB37CF0))
 }

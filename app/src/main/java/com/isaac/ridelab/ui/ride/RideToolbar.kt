@@ -25,15 +25,14 @@ internal fun RideToolbar(state: RideOverlayState, active: Boolean, preferences: 
     var settings by rememberSaveable { mutableStateOf(false) }
     var help by rememberSaveable { mutableStateOf(false) }
     val visible = state == RideOverlayState.VISIBLE
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.app_name), modifier = Modifier.weight(1f),
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.app_name), modifier = Modifier.weight(1f).padding(start = 4.dp),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        IconToggleButton(checked = visible, enabled = active, onCheckedChange = {
+        FilledTonalIconToggleButton(checked = visible, enabled = active, onCheckedChange = {
             if (visible) disable() else enable()
         }) {
             Icon(Icons.Rounded.PictureInPictureAlt,
-                contentDescription = stringResource(if (visible) R.string.overlay_disable else R.string.overlay_enable),
-                tint = if (visible) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                contentDescription = stringResource(if (visible) R.string.overlay_disable else R.string.overlay_enable))
         }
         Box {
             IconButton(onClick = { menu = true }) {

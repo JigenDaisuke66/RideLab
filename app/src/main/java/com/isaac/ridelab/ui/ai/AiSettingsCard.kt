@@ -5,6 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,10 +37,11 @@ internal fun AiSettingsCard(ui: AiSettingsUiState, edit: (AiSettingsAction) -> U
     var open by rememberSaveable { mutableStateOf(false) }
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     val prompt = stringResource(R.string.ai_probe_prompt)
-    RideLabCard(Modifier.fillMaxWidth()) {
+    RideLabCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 12.dp)) {
         SettingRow(stringResource(R.string.ai_title), stringResource(providerTitle(ui.configuration.provider)), { open = true })
         Text(stringResource(R.string.ai_scope), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp))
     }
     if (open) AlertDialog(onDismissRequest = { open = false },
         title = { Text(stringResource(R.string.ai_title)) },
@@ -132,7 +135,8 @@ private fun AiProviderPicker(provider: AiProvider, enabled: Boolean, select: (Ai
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(providerTitle(provider)))
+            Text(stringResource(providerTitle(provider)), modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded && enabled, { expanded = false }, modifier = Modifier.heightIn(max = 280.dp)) {
             AiProvider.entries.forEach { item ->

@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.rotate
-import androidx.compose.material.icons.rounded.DirectionsBike
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.tween
@@ -80,7 +80,6 @@ fun HistoryScreen(
     BackHandler(onBack = back)
 
     val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
     val noData = stringResource(R.string.history_no_data)
 
     val dateTimeFormat = remember(locale) {
@@ -176,8 +175,8 @@ fun HistoryScreen(
         Crossfade(targetState = selectedId, animationSpec = tween(180), label = "HistoryContent", modifier = Modifier.padding(innerPadding)) { currentSelectedId ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 when {
                     state.loading -> item { LoadingView(R.string.history_loading) }
@@ -192,72 +191,116 @@ fun HistoryScreen(
                             item { Text(stringResource(R.string.history_missing)) }
                         } else {
                             val ride = entry.session
-
-                            item {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                    TextButton(enabled = !exporting && !deleting,
-                                        onClick = { onExport(ride.id, ride.startTimeEpochMillis) }) {
-                                        Text(stringResource(if (exporting) R.string.csv_exporting else R.string.csv_export))
-                                    }
-                                }
-                            }
-                            // 1. 概要卡片
-                            item {
-                                SectionCard {
-                                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Text(
-                                            text = date(ride.startTimeEpochMillis),
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(0.5f))
-
-                                        Row(Modifier.fillMaxWidth()) {
-                                            StatBox(stringResource(R.string.history_duration), elapsedStr(ride.durationMillis), Modifier.weight(1f))
-                                            StatBox(
-                                                stringResource(R.string.history_status),
-                                                stringResource(if (ride.status == StoredRideStatus.ABORTED) R.string.history_aborted else R.string.history_completed),
-                                                Modifier.weight(1f),
-                                                isMonospace = false
-                                            )
-                                        }
-                                        Row(Modifier.fillMaxWidth()) {
-                                            StatBox(
-                                                stringResource(R.string.history_start),
-                                                time(ride.startTimeEpochMillis),
-                                                Modifier.weight(1f),
-                                                isMonospace = false
-                                            )
-                                            StatBox(
-                                                stringResource(R.string.history_end),
-                                                time(ride.endTimeEpochMillis),
-                                                Modifier.weight(1f),
-                                                isMonospace = false
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
                             val detail = charts.takeIf { it.sessionId == currentSelectedId }
+                            val completed = ride.status == StoredRideStatus.COMPLETED
+
+                            // 1. 精简战报头卡（结果导向，与下方传感器矩阵零重复）
+                            item {
+                                val heroAccent = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                RideLabCard(Modifier.fillMaxWidth(), accentGlow = heroAccent) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(
+                                                    text = date(ride.startTimeEpochMillis),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = "${time(ride.startTimeEpochMillis)} – ${time(ride.endTimeEpochMillis)}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            FilledTonalButton(
+                                                enabled = !exporting && !deleting,
+                                                onClick = { onExport(ride.id, ride.startTimeEpochMillis) },
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                modifier = Modifier.heightIn(min = 36.dp)
+                                            ) {
+                                                Text(stringResource(if (exporting) R.string.csv_exporting else R.string.csv_export),
+                                                    style = MaterialTheme.typography.labelMedium)
+                                            }
+                                        }
+
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Column {
+                                                Text(stringResource(R.string.history_duration),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    elapsedStr(ride.durationMillis),
+                                                    style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontFamily = FontFamily.Monospace
+                                                )
+                                            }
+                                            StatusPill(
+                                                stringResource(if (completed) R.string.history_completed else R.string.history_aborted),
+                                                active = completed,
+                                                activeColor = heroAccent
+                                            )
+                                        }
+
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+                                        // 2x2 宏观训练结果网格（NP / TSS / IF / 热量）
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            CompactMetricBox(
+                                                stringResource(R.string.analytics_np),
+                                                detail?.analytics?.np?.let { stringResource(R.string.history_watts, it) } ?: noData,
+                                                MaterialTheme.colorScheme.primary,
+                                                Modifier.weight(1f)
+                                            )
+                                            CompactMetricBox(
+                                                stringResource(R.string.analytics_tss),
+                                                detail?.analytics?.tss?.let { stringResource(R.string.analytics_score, it) } ?: noData,
+                                                MaterialTheme.colorScheme.primary,
+                                                Modifier.weight(1f)
+                                            )
+                                        }
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            CompactMetricBox(
+                                                stringResource(R.string.analytics_if),
+                                                detail?.analytics?.intensityFactor?.let { stringResource(R.string.analytics_ratio, it) } ?: noData,
+                                                MaterialTheme.colorScheme.primary,
+                                                Modifier.weight(1f)
+                                            )
+                                            CompactMetricBox(
+                                                stringResource(R.string.energy_title),
+                                                detail?.insights?.energyEstimate?.let { stringResource(R.string.energy_kcal, it.kcal) } ?: noData,
+                                                com.isaac.ridelab.ui.theme.RideColors.cadence,
+                                                Modifier.weight(1f),
+                                                subtitle = detail?.insights?.energyEstimate?.let {
+                                                    stringResource(R.string.energy_range, it.lowerKcal, it.upperKcal)
+                                                }
+                                            )
+                                        }
+                                        // 轻量食物换算横条直接内嵌，省掉一整张能量大卡
+                                        detail?.insights?.energyEstimate?.let {
+                                            DetailFoodStrip(detail.insights)
+                                        }
+                                    }
+                                }
+                            }
+
                             when {
                                 detail?.failed == true -> item {
                                     ErrorView(R.string.chart_failed, { onLoadCharts(currentSelectedId) }, R.string.history_retry)
                                 }
                                 detail?.data == null -> item { LoadingView(R.string.history_loading) }
                                 else -> {
-                                    item { RideEnergyPanel(detail.insights) }
-                                    item { DetailSensorPanel(DetailSensor.POWER, entry, detail) }
+                                    // 2. 多轨联动遥测工作台（可多选叠加 + 共享游标 HUD + 3列传感器对比矩阵）
+                                    item { DetailTelemetryPanel(entry, detail) }
+                                    // 3. 训练分布二合一（功率区间 | 踏频分布）
+                                    item { DetailDistributionPanel(detail.powerAnalysis, detail.insights) }
+                                    // 4. 峰值能力二合一（交互式 PDC 曲线 + 最佳功率/PR 双向联动）
                                     detail.powerAnalysis?.let { analysis ->
-                                        item { PowerZonesView(analysis) }
+                                        item { PowerPeakPanel(analysis, ride.bodyWeightKg) }
                                     }
-                                    item { DetailSensorPanel(DetailSensor.CADENCE, entry, detail) }
-                                    item { CadenceDistribution(detail.insights) }
-                                    item { DetailSensorPanel(DetailSensor.HEART_RATE, entry, detail) }
-                                    detail.powerAnalysis?.let { analysis ->
-                                        item { BestEffortsView(analysis, ride.bodyWeightKg) }
-                                        item { PowerDurationView(analysis) }
-                                    }
+                                    // 5. 录制技术信息（默认折叠单行）
                                     item { DetailRecordingInfo(entry, detail.insights) }
                                     item { Spacer(Modifier.height(24.dp)) }
                                 }
@@ -298,15 +341,21 @@ fun HistoryScreen(
 private fun HistoryRideRow(entry: com.isaac.ridelab.data.model.RideHistoryEntry,
     date: String, duration: String, deleting: Boolean, modifier: Modifier,
     open: () -> Unit, delete: () -> Unit) {
+    val completed = entry.session.status == StoredRideStatus.COMPLETED
+    val accent = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     RideLabCard(modifier.fillMaxWidth(), onClick = open) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(date, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Surface(Modifier.size(width = 4.dp, height = 16.dp), CircleShape, color = accent) {}
+            Text(date, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+            StatusPill(stringResource(if (completed) R.string.history_completed else R.string.history_aborted),
+                active = completed, activeColor = accent)
             var menu by remember { mutableStateOf(false) }
             Box {
-                IconButton(enabled = !deleting, onClick = { menu = true }) {
+                IconButton(enabled = !deleting, onClick = { menu = true }, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.history_more_actions),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.history_delete),
@@ -315,16 +364,11 @@ private fun HistoryRideRow(entry: com.isaac.ridelab.data.model.RideHistoryEntry,
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(duration, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-            StatusPill(stringResource(if (entry.session.status == StoredRideStatus.ABORTED)
-                R.string.history_aborted else R.string.history_completed),
-                entry.session.status == StoredRideStatus.COMPLETED)
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Text(duration, style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HistoryListMetric(Icons.Rounded.Bolt, entry.averagePower?.let {
                 stringResource(R.string.history_watts, it)
             } ?: stringResource(R.string.value_placeholder), Modifier.weight(1f), MaterialTheme.colorScheme.primary)
@@ -338,10 +382,18 @@ private fun HistoryRideRow(entry: com.isaac.ridelab.data.model.RideHistoryEntry,
 @Composable
 private fun HistoryListMetric(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String,
     modifier: Modifier, color: androidx.compose.ui.graphics.Color) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = color.copy(alpha = 0.08f)
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
+            Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+        }
     }
 }
 
@@ -382,49 +434,6 @@ private fun HistoryFilterBar(groups: List<HistoryYear>, year: Int, month: Int, c
 }
 
 @Composable
-private fun SectionCard(
-    title: String? = null,
-    content: @Composable () -> Unit
-) {
-    RideLabCard(Modifier.fillMaxWidth()) {
-            if (title != null) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.height(16.dp))
-            }
-            content()
-    }
-}
-
-@Composable
-private fun StatBox(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    isMonospace: Boolean = true
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            fontFamily = if (isMonospace) FontFamily.Monospace else null,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
 private fun HistoryEmptyState() {
     RideLabCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -433,7 +442,7 @@ private fun HistoryEmptyState() {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(72.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.DirectionsBike, contentDescription = null,
+                    Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null,
                         modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }

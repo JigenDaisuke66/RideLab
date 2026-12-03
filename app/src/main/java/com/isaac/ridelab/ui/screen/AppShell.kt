@@ -85,7 +85,7 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
     }
     Scaffold(topBar = {
         if (destination == Destination.RIDE) {
-            Column(Modifier.statusBarsPadding().padding(horizontal = 24.dp)) {
+            Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp)) {
                 RideToolbar(overlay, ready && ride.ongoing, overlayPreferences,
                     enableOverlay, { devices.setOverlay(false) }, appearanceModel::saveOverlay)
             }
@@ -106,7 +106,8 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
                     { picker = R.string.role_trainer }, { picker = R.string.ui_heart_rate },
                     devices::disconnectTrainer, devices::disconnectHeartRate,
                     { destination = Destination.RIDE; startRide() }, { destination = Destination.RIDE },
-                    { destination = Destination.HISTORY }, modifier, { library = true })
+                    { destination = Destination.HISTORY }, modifier, { library = true },
+                    openSettings = { destination = Destination.SETTINGS })
                 Destination.RIDE -> RideRoute(
                     RideUiState(trainer, hr, ride, ready, ergState, workout, rampResult, ftpState), devices, erg,
                     RideNavigationActions(startRide, appSettings, { destination = Destination.SETTINGS }), modifier)
@@ -127,11 +128,15 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
 
 @Composable
 internal fun AppNavigationBar(destination: Destination, select: (Destination) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
-        Destination.entries.forEach { item ->
-            NavigationBarItem(selected = destination == item, onClick = { select(item) },
-                icon = { NavigationGlyph(item) }, label = { Text(stringResource(item.title), maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
+            Destination.entries.forEach { item ->
+                NavigationBarItem(selected = destination == item, onClick = { select(item) },
+                    icon = { NavigationGlyph(item) }, label = { Text(stringResource(item.title), maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
+            }
         }
     }
 }
