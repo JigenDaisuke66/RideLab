@@ -609,8 +609,8 @@
     <string name="ai_probe_reply">助手测试回复</string>
     <string name="ai_error_detail">诊断：%1$s</string>
     <string name="ai_analysis_mode">分析方式</string>
-    <string name="ai_mode_compatible">兼容分析</string>
-    <string name="ai_mode_tools">工具分析</string>
+    <string name="ai_mode_compatible">省流模式</string>
+    <string name="ai_mode_tools">SQL Agent</string>
     <string name="ai_compatible_privacy">点击开始后，将当前 FTP/体重、全部已完成骑行的本地统计、FTP 快照历史与近期骑行摘要发送到当前选择的服务商。不包含逐秒采样；不会自动切换云端。</string>
     <string name="ai_compatible_scope">汇总全部已完成历史、历史 FTP、月度/年度趋势及最近 12 次骑行。本地规则识别日期和 7/28/90 天；否则使用全历史。</string>
     <string name="ai_compatible_budget">手机先汇总，再发起 1 次普通聊天请求；无需模型支持工具调用，不自动重试。</string>
@@ -646,4 +646,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">作者：%1$s</string>
+    <string name="ai_mode_lite_desc">省流单次请求：仅提取相关数据摘要，大幅减少 Token 消耗。</string>
+    <string name="ai_mode_agent_desc">全权只读 SQL Agent：自主多轮查库与分段深挖，受 Token 预算保护。</string>
+    <string name="ai_budget_title">Token 预算上限</string>
+    <string name="ai_budget_economy">省流 4K</string>
+    <string name="ai_budget_balanced">均衡 12K</string>
+    <string name="ai_budget_deep">深度 32K</string>
+    <string name="ai_prompt_review">帮我复盘最近一次骑行的功率、心率和区间表现，并给出改进建议。</string>
+    <string name="ai_prompt_endurance">分析我近期的耐力训练负荷和心率/功率表现趋势。</string>
+    <string name="ai_prompt_ftp">根据我的历史骑行与峰值功率证据，评估当前 FTP 是否需要调整。</string>
+    <string name="ai_prompt_trends">总结我近期与长期的训练趋势、频率变化和重点提升方向。</string>
+    <string name="ai_prompt_single_ride">请专门复盘 %1$s 这场骑行的强度分布、功率与心率表现，并给出针对性建议。</string>
+    <string name="ai_focus_ride_badge">已锁定骑行：%1$s</string>
+    <string name="ai_copy_report">复制</string>
+    <string name="ai_copied">已复制</string>
+    <string name="ai_live_tokens">累计已用 %1$d Tokens · 已查 %2$d 次</string>
+    <string name="ai_report_budget_note">已触达本次预算上限，以上为基于已查证据生成的完整总结。</string>
+    <string name="ai_report_truncated_note">模型输出达到单轮长度上限，以上为已生成的正文内容。</string>
+    <string name="ai_review_ride_action">AI 点评</string>
 </resources>

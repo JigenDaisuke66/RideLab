@@ -5,8 +5,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Native tool envelopes, preserving reasoning_content / thought signatures during tool replay. */
-internal class AiAnalysisWire(private val config: AiConfiguration, private val system: String, question: String,
-    private val toolsEnabled: Boolean = true) {
+internal class AiAnalysisWire(
+    private val config: AiConfiguration,
+    private val system: String,
+    question: String,
+    private val toolsEnabled: Boolean = true,
+    private val maxOutputTokens: Int = 2048,
+    private val allowPartialOnLength: Boolean = false
+) {
     private val messages = JSONArray()
     init {
         when (config.provider.protocol) {
@@ -24,7 +30,7 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
         val body = JSONObject(base.body)
         when (config.provider.protocol) {
             AiProtocol.CHAT_COMPLETIONS -> {
-                body.put("messages", messages).put(if (config.provider == AiProvider.OPENAI) "max_completion_tokens" else "max_tokens", 2048)
+                body.put("messages", messages).put(if (config.provider == AiProvider.OPENAI) "max_completion_tokens" else "max_tokens", maxOutputTokens)
                 if (toolsEnabled && allowTools) body.put("tools", tools(AiProtocol.CHAT_COMPLETIONS))
                 if (config.provider == AiProvider.KIMI) {
                     body.put("stream", true).put("stream_options", JSONObject().put("include_usage", true))
@@ -33,17 +39,17 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
                     if (config.model.lowercase(java.util.Locale.ROOT).startsWith("kimi-k3")) {
                         // K3 always thinks; its documented default is max. Bounded data analysis uses low.
                         body.remove("max_tokens")
-                        body.put("max_completion_tokens", 2048).put("reasoning_effort", "low")
+                        body.put("max_completion_tokens", maxOutputTokens).put("reasoning_effort", "low")
                     }
                 }
             }
             AiProtocol.ANTHROPIC_MESSAGES -> {
-                body.put("messages", messages).put("system", system).put("max_tokens", 2048)
+                body.put("messages", messages).put("system", system).put("max_tokens", maxOutputTokens)
                 if (toolsEnabled && allowTools) body.put("tools", tools(AiProtocol.ANTHROPIC_MESSAGES))
             }
             AiProtocol.GEMINI -> {
                 body.put("contents", messages).put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
-                body.put("generationConfig", JSONObject().put("maxOutputTokens", 2048))
+                body.put("generationConfig", JSONObject().put("maxOutputTokens", maxOutputTokens))
                 if (toolsEnabled && allowTools) body.put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(AiProtocol.GEMINI))))
             }
         }
@@ -64,13 +70,18 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
             val text = StringBuilder()
             val native: JSONObject
             val usage: AiTokenUsage
+            var outputTruncated = false
             fun JSONObject.longOrNull(name: String): Long? = (opt(name) as? Number)?.toLong()?.takeIf { it >= 0 }
             when (config.provider.protocol) {
                 AiProtocol.CHAT_COMPLETIONS -> {
                     val choice = json.getJSONArray("choices").getJSONObject(0)
-                    if (choice.optString("finish_reason") == "length") throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    val hitLength = choice.optString("finish_reason") == "length"
                     native = choice.getJSONObject("message").put("role", "assistant")
                     text.append(native.opt("content") as? String ?: "")
+                    if (hitLength) {
+                        if (allowPartialOnLength && text.isNotBlank()) outputTruncated = true
+                        else throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    }
                     val tools = native.optJSONArray("tool_calls") ?: JSONArray()
                     for (i in 0 until tools.length()) {
                         val call = tools.getJSONObject(i)
@@ -81,7 +92,7 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
                     usage = json.optJSONObject("usage")?.let { AiTokenUsage(it.longOrNull("prompt_tokens"), it.longOrNull("completion_tokens")) } ?: AiTokenUsage()
                 }
                 AiProtocol.ANTHROPIC_MESSAGES -> {
-                    if (json.optString("stop_reason") == "max_tokens") throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    val hitLength = json.optString("stop_reason") == "max_tokens"
                     val content = json.getJSONArray("content")
                     native = JSONObject().put("role", "assistant").put("content", content)
                     for (i in 0 until content.length()) {
@@ -91,11 +102,15 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
                             "tool_use" -> calls += AiToolCall(part.getString("id"), part.getString("name"), part.getJSONObject("input"))
                         }
                     }
+                    if (hitLength) {
+                        if (allowPartialOnLength && text.isNotBlank() && calls.isEmpty()) outputTruncated = true
+                        else throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    }
                     usage = json.optJSONObject("usage")?.let { AiTokenUsage(it.longOrNull("input_tokens"), it.longOrNull("output_tokens")) } ?: AiTokenUsage()
                 }
                 AiProtocol.GEMINI -> {
                     val candidate = json.getJSONArray("candidates").getJSONObject(0)
-                    if (candidate.optString("finishReason") == "MAX_TOKENS") throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    val hitLength = candidate.optString("finishReason") == "MAX_TOKENS"
                     native = candidate.getJSONObject("content")
                     val parts = native.getJSONArray("parts")
                     for (i in 0 until parts.length()) {
@@ -105,12 +120,16 @@ internal class AiAnalysisWire(private val config: AiConfiguration, private val s
                             calls += AiToolCall(call.optString("id"), call.getString("name"), call.optJSONObject("args") ?: JSONObject())
                         }
                     }
+                    if (hitLength) {
+                        if (allowPartialOnLength && text.isNotBlank() && calls.isEmpty()) outputTruncated = true
+                        else throw AiAnalysisException(AiAnalysisError.OUTPUT_LIMIT)
+                    }
                     usage = json.optJSONObject("usageMetadata")?.let { AiTokenUsage(it.longOrNull("promptTokenCount"),
                         it.longOrNull("candidatesTokenCount")?.let { output -> output + (it.longOrNull("thoughtsTokenCount") ?: 0) }) } ?: AiTokenUsage()
                 }
             }
-            check(calls.size <= 6)
-            return AiAnalysisReply(text.toString(), calls, usage, native)
+            check(calls.size <= 16)
+            return AiAnalysisReply(text.toString(), calls, usage, native, outputTruncated)
         } catch (error: AiAnalysisException) { throw error
         } catch (error: Exception) { throw AiAnalysisException(AiAnalysisError.API, AiProblem.JSON, status,
             diagnostic = error.javaClass.simpleName) }
@@ -164,16 +183,32 @@ data class AiRequestDiagnostic(val provider: AiProvider, val request: Int, val p
 class HttpAiAnalysisModel(private val toolsEnabled: Boolean = true,
     private val diagnostic: (AiRequestDiagnostic) -> Unit = {}) : AiAnalysisModel {
     override fun start(configuration: AiConfiguration, system: String, question: String): AiModelConversation {
-        return conversation(configuration, system, question, toolsEnabled)
+        return conversation(configuration, system, question, toolsEnabled, maxOutputTokens = 2048, allowPartialOnLength = false)
     }
 
     override fun startPlain(configuration: AiConfiguration, system: String, question: String): AiModelConversation {
-        return conversation(configuration, system, question, enableTools = false)
+        return conversation(configuration, system, question, enableTools = false, maxOutputTokens = 2048, allowPartialOnLength = false)
     }
 
-    private fun conversation(configuration: AiConfiguration, system: String, question: String, enableTools: Boolean): AiModelConversation {
+    override fun startConfigured(
+        configuration: AiConfiguration,
+        system: String,
+        question: String,
+        enableTools: Boolean,
+        maxOutputTokens: Int,
+        allowPartialOnLength: Boolean
+    ): AiModelConversation = conversation(configuration, system, question, enableTools && toolsEnabled, maxOutputTokens, allowPartialOnLength)
+
+    private fun conversation(
+        configuration: AiConfiguration,
+        system: String,
+        question: String,
+        enableTools: Boolean,
+        maxOutputTokens: Int,
+        allowPartialOnLength: Boolean
+    ): AiModelConversation {
         configuration.problem()?.let { throw AiAnalysisException(AiAnalysisError.CONFIGURATION, it) }
-        val wire = AiAnalysisWire(configuration, system, question, enableTools)
+        val wire = AiAnalysisWire(configuration, system, question, enableTools, maxOutputTokens, allowPartialOnLength)
         return object : AiModelConversation {
             private var request = 0
             override suspend fun next(allowTools: Boolean): AiAnalysisReply {

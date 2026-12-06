@@ -609,8 +609,8 @@
     <string name="ai_probe_reply">Assistant test reply</string>
     <string name="ai_error_detail">Diagnostic: %1$s</string>
     <string name="ai_analysis_mode">Analysis method</string>
-    <string name="ai_mode_compatible">Compatible</string>
-    <string name="ai_mode_tools">Tools</string>
+    <string name="ai_mode_compatible">Lite Mode</string>
+    <string name="ai_mode_tools">SQL Agent</string>
     <string name="ai_compatible_privacy">Start sends current FTP/weight, local statistics for all completed rides, historical FTP snapshots and recent summaries to the selected provider. No per-second samples or automatic cloud fallback.</string>
     <string name="ai_compatible_scope">All completed history, historical FTP, monthly/yearly trends and 12 recent rides. Local rules recognize dates and 7/28/90 days; otherwise use all history.</string>
     <string name="ai_compatible_budget">Summarize locally, then make one ordinary chat request. No tool-calling support is required. No automatic retry.</string>
@@ -646,4 +646,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">Author: %1$s</string>
+    <string name="ai_mode_lite_desc">Low-token single request: sends only a compact topic snapshot to minimize token use.</string>
+    <string name="ai_mode_agent_desc">Full read-only SQL Agent: autonomous multi-turn SQL exploration protected by a token budget.</string>
+    <string name="ai_budget_title">Token budget cap</string>
+    <string name="ai_budget_economy">Lite 4K</string>
+    <string name="ai_budget_balanced">Balanced 12K</string>
+    <string name="ai_budget_deep">Deep 32K</string>
+    <string name="ai_prompt_review">Review my latest ride power, heart rate, and zone distribution, and suggest improvements.</string>
+    <string name="ai_prompt_endurance">Analyze my recent endurance load and power-to-heart-rate trends.</string>
+    <string name="ai_prompt_ftp">Evaluate my ride history and peak efforts to see if my current FTP should change.</string>
+    <string name="ai_prompt_trends">Summarize my recent and long-term training trends, consistency, and key areas to improve.</string>
+    <string name="ai_prompt_single_ride">Review my ride on %1$s: intensity distribution, power and heart rate, plus actionable tips.</string>
+    <string name="ai_focus_ride_badge">Focused ride: %1$s</string>
+    <string name="ai_copy_report">Copy</string>
+    <string name="ai_copied">Copied</string>
+    <string name="ai_live_tokens">Used %1$d tokens · %2$d queries</string>
+    <string name="ai_report_budget_note">Token budget cap reached; summary generated from gathered evidence.</string>
+    <string name="ai_report_truncated_note">Output reached single-turn token limit; partial text is preserved below.</string>
+    <string name="ai_review_ride_action">AI Review</string>
 </resources>

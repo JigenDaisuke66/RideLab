@@ -609,8 +609,8 @@
     <string name="ai_probe_reply">助理測試回覆</string>
     <string name="ai_error_detail">診斷：%1$s</string>
     <string name="ai_analysis_mode">分析方式</string>
-    <string name="ai_mode_compatible">相容分析</string>
-    <string name="ai_mode_tools">工具分析</string>
+    <string name="ai_mode_compatible">省流模式</string>
+    <string name="ai_mode_tools">SQL Agent</string>
     <string name="ai_compatible_privacy">開始後，將目前 FTP/體重、全部已完成騎行的本機統計、FTP 快照歷史與近期摘要傳送到選定服務商。不含逐秒取樣，不自動切換雲端。</string>
     <string name="ai_compatible_scope">彙總全部已完成歷史、歷史 FTP、月度/年度趨勢及最近 12 次騎行。本機規則識別日期和 7/28/90 天；否則使用全部歷史。</string>
     <string name="ai_compatible_budget">手機先彙總，再發起 1 次一般聊天請求；無須模型支援工具呼叫，不自動重試。</string>
@@ -646,4 +646,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">作者：%1$s</string>
+    <string name="ai_mode_lite_desc">省流單次請求：僅提取相關資料摘要，大幅減少 Token 消耗。</string>
+    <string name="ai_mode_agent_desc">全權唯讀 SQL Agent：自主多輪查庫與分段深挖，受 Token 預算保護。</string>
+    <string name="ai_budget_title">Token 預算上限</string>
+    <string name="ai_budget_economy">省流 4K</string>
+    <string name="ai_budget_balanced">均衡 12K</string>
+    <string name="ai_budget_deep">深度 32K</string>
+    <string name="ai_prompt_review">幫我復盤最近一次騎行的功率、心率與區間表現，並給出改進建議。</string>
+    <string name="ai_prompt_endurance">分析我近期的耐力訓練負荷與心率/功率表現趨勢。</string>
+    <string name="ai_prompt_ftp">根據我的歷史騎行與峰值功率證據，評估目前 FTP 是否需要調整。</string>
+    <string name="ai_prompt_trends">總結我近期與長期的訓練趨勢、頻率變化與重點提升方向。</string>
+    <string name="ai_prompt_single_ride">請專門復盤 %1$s 這場騎行的強度分布、功率與心率表現，並給出針對性建議。</string>
+    <string name="ai_focus_ride_badge">已鎖定騎行：%1$s</string>
+    <string name="ai_copy_report">複製</string>
+    <string name="ai_copied">已複製</string>
+    <string name="ai_live_tokens">累計已用 %1$d Tokens · 已查 %2$d 次</string>
+    <string name="ai_report_budget_note">已觸達本次預算上限，以上為基於已查證據生成的完整總結。</string>
+    <string name="ai_report_truncated_note">模型輸出達到單輪長度上限，以上為已生成的正文內容。</string>
+    <string name="ai_review_ride_action">AI 點評</string>
 </resources>

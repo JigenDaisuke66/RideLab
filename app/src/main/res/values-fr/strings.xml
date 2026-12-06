@@ -607,8 +607,8 @@
     <string name="ai_probe_reply">Réponse de test de l’assistant</string>
     <string name="ai_error_detail">Diagnostic : %1$s</string>
     <string name="ai_analysis_mode">Méthode d’analyse</string>
-    <string name="ai_mode_compatible">Compatible</string>
-    <string name="ai_mode_tools">Outils</string>
+    <string name="ai_mode_compatible">Mode Éco</string>
+    <string name="ai_mode_tools">Agent SQL</string>
     <string name="ai_compatible_privacy">Démarrer envoie FTP/poids actuels, statistiques locales de toutes les sorties terminées, FTP historique et résumés récents au fournisseur choisi. Sans échantillons par seconde ni bascule automatique vers le cloud.</string>
     <string name="ai_compatible_scope">Historique terminé complet, FTP historique, tendances mensuelles/annuelles et 12 sorties récentes. Règles locales pour les dates et 7/28/90 jours ; sinon historique complet.</string>
     <string name="ai_compatible_budget">Résumé local puis une seule requête de chat ordinaire. Aucun appel d’outil requis ni nouvelle tentative automatique.</string>
@@ -644,4 +644,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">Auteur : %1$s</string>
+    <string name="ai_mode_lite_desc">Requête unique économe : envoie un résumé ciblé pour minimiser les tokens.</string>
+    <string name="ai_mode_agent_desc">Agent SQL lecture seule : exploration multi-tours autonome encadrée par un budget.</string>
+    <string name="ai_budget_title">Budget de tokens</string>
+    <string name="ai_budget_economy">Éco 4K</string>
+    <string name="ai_budget_balanced">Équilibré 12K</string>
+    <string name="ai_budget_deep">Approfondi 32K</string>
+    <string name="ai_prompt_review">Analyse ma dernière séance : puissance, fréquence cardiaque, zones et conseils.</string>
+    <string name="ai_prompt_endurance">Analyse ma charge d\'endurance récente et la tendance puissance/fréquence cardiaque.</string>
+    <string name="ai_prompt_ftp">Évalue mon historique et mes pics de puissance pour voir si mon FTP doit évoluer.</string>
+    <string name="ai_prompt_trends">Résume mes tendances d\'entraînement récentes et à long terme, ainsi que mes axes de progrès.</string>
+    <string name="ai_prompt_single_ride">Analyse ma séance du %1$s : intensité, puissance, fréquence cardiaque et recommandations.</string>
+    <string name="ai_focus_ride_badge">Séance ciblée : %1$s</string>
+    <string name="ai_copy_report">Copier</string>
+    <string name="ai_copied">Copié</string>
+    <string name="ai_live_tokens">%1$d tokens utilisés · %2$d requêtes</string>
+    <string name="ai_report_budget_note">Budget de tokens atteint ; synthèse rédigée à partir des preuves collectées.</string>
+    <string name="ai_report_truncated_note">Limite de longueur atteinte ; le texte généré est conservé ci-dessous.</string>
+    <string name="ai_review_ride_action">IA</string>
 </resources>

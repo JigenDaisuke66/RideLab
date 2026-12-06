@@ -607,8 +607,8 @@
     <string name="ai_probe_reply">Respuesta de prueba del asistente</string>
     <string name="ai_error_detail">Diagnóstico: %1$s</string>
     <string name="ai_analysis_mode">Método de análisis</string>
-    <string name="ai_mode_compatible">Compatible</string>
-    <string name="ai_mode_tools">Herramientas</string>
+    <string name="ai_mode_compatible">Modo Ahorro</string>
+    <string name="ai_mode_tools">Agente SQL</string>
     <string name="ai_compatible_privacy">Iniciar envía FTP/peso actuales, estadísticas locales de todas las salidas completadas, FTP histórico y resúmenes recientes al proveedor seleccionado. Sin muestras por segundo ni cambio automático a la nube.</string>
     <string name="ai_compatible_scope">Todo el historial completado, FTP histórico, tendencias mensuales/anuales y 12 salidas recientes. Reglas locales para fechas y 7/28/90 días; si no, todo el historial.</string>
     <string name="ai_compatible_budget">Resumen local y una sola solicitud de chat normal. No requiere herramientas ni reintentos automáticos.</string>
@@ -644,4 +644,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">Autor: %1$s</string>
+    <string name="ai_mode_lite_desc">Solicitud única económica: envía solo un resumen compacto para reducir el gasto de tokens.</string>
+    <string name="ai_mode_agent_desc">Agente SQL de solo lectura: exploración autónoma en varios turnos con límite de tokens.</string>
+    <string name="ai_budget_title">Límite de tokens</string>
+    <string name="ai_budget_economy">Ahorro 4K</string>
+    <string name="ai_budget_balanced">Equilibrio 12K</string>
+    <string name="ai_budget_deep">Profundo 32K</string>
+    <string name="ai_prompt_review">Analiza mi última sesión: potencia, frecuencia cardíaca, zonas y consejos de mejora.</string>
+    <string name="ai_prompt_endurance">Analiza mi carga reciente de resistencia y la tendencia de potencia frente a pulso.</string>
+    <string name="ai_prompt_ftp">Evalúa mi historial y mejores esfuerzos para ver si debería ajustar mi FTP actual.</string>
+    <string name="ai_prompt_trends">Resume mis tendencias de entrenamiento recientes y a largo plazo, y áreas de mejora.</string>
+    <string name="ai_prompt_single_ride">Revisa mi sesión del %1$s: distribución de intensidad, potencia, pulso y consejos prácticos.</string>
+    <string name="ai_focus_ride_badge">Sesión seleccionada: %1$s</string>
+    <string name="ai_copy_report">Copiar</string>
+    <string name="ai_copied">Copiado</string>
+    <string name="ai_live_tokens">Usados %1$d tokens · %2$d consultas</string>
+    <string name="ai_report_budget_note">Se alcanzó el presupuesto de tokens; resumen basado en la evidencia recopilada.</string>
+    <string name="ai_report_truncated_note">La respuesta alcanzó el límite de longitud; se conserva el texto generado.</string>
+    <string name="ai_review_ride_action">IA</string>
 </resources>

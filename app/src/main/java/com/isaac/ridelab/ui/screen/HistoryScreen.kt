@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -57,7 +58,8 @@ fun HistoryScreen(
     onDelete: (Long, (Boolean) -> Unit) -> Unit = { _, done -> done(false) },
     exporting: Boolean = false,
     onExport: (Long, Long) -> Unit = { _, _ -> },
-    backupControls: @Composable () -> Unit = {}
+    backupControls: @Composable () -> Unit = {},
+    onAskAi: ((Long, String) -> Unit)? = null
 ) {
     val view = LocalView.current
     var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -213,10 +215,22 @@ fun HistoryScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
+                                            if (onAskAi != null && completed) {
+                                                FilledTonalButton(
+                                                    onClick = { onAskAi(ride.id, date(ride.startTimeEpochMillis)) },
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                    modifier = Modifier.heightIn(min = 36.dp)
+                                                ) {
+                                                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(15.dp))
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Text(stringResource(R.string.ai_review_ride_action),
+                                                        style = MaterialTheme.typography.labelMedium)
+                                                }
+                                            }
                                             FilledTonalButton(
                                                 enabled = !exporting && !deleting,
                                                 onClick = { onExport(ride.id, ride.startTimeEpochMillis) },
-                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                                 modifier = Modifier.heightIn(min = 36.dp)
                                             ) {
                                                 Text(stringResource(if (exporting) R.string.csv_exporting else R.string.csv_export),

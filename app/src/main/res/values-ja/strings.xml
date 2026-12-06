@@ -607,8 +607,8 @@
     <string name="ai_probe_reply">アシスタントのテスト回答</string>
     <string name="ai_error_detail">診断：%1$s</string>
     <string name="ai_analysis_mode">分析方法</string>
-    <string name="ai_mode_compatible">互換モード</string>
-    <string name="ai_mode_tools">ツール</string>
+    <string name="ai_mode_compatible">省トークン</string>
+    <string name="ai_mode_tools">SQL Agent</string>
     <string name="ai_compatible_privacy">開始すると現在の FTP・体重、全完了ライドの端末集計、過去の FTP 記録と最近の概要を選択したサービスへ送信します。秒単位のデータや自動クラウド切替はありません。</string>
     <string name="ai_compatible_scope">完了した全履歴、過去の FTP、月別・年別の推移、直近 12 件を集計。端末のルールで日付と 7/28/90 日を認識し、それ以外は全履歴を使用します。</string>
     <string name="ai_compatible_budget">端末内で集計し、通常のチャットを 1 回送信します。ツール呼び出しは不要で、自動再試行しません。</string>
@@ -644,4 +644,22 @@
     <string name="workout_ramp_range">%1$d–%2$d W</string>
     <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
     <string name="workout_author">作成者：%1$s</string>
+    <string name="ai_mode_lite_desc">省トークン単発モード：必要な要約データのみを送信し、トークン消費を大幅に抑えます。</string>
+    <string name="ai_mode_agent_desc">読み取り専用 SQL エージェント：複数回の SQL 探索に対応し、トークン上限で保護します。</string>
+    <string name="ai_budget_title">トークン上限</string>
+    <string name="ai_budget_economy">節約 4K</string>
+    <string name="ai_budget_balanced">標準 12K</string>
+    <string name="ai_budget_deep">詳細 32K</string>
+    <string name="ai_prompt_review">直近のライドのパワー、心拍数、ゾーン分布を振り返り、改善点を教えてください。</string>
+    <string name="ai_prompt_endurance">最近の持久力負荷とパワー・心拍数の傾向を分析してください。</string>
+    <string name="ai_prompt_ftp">履歴とピークパワーの根拠から、現在の FTP を見直すべきか評価してください。</string>
+    <string name="ai_prompt_trends">最近および長期的なトレーニング傾向、頻度、今後の重点課題をまとめてください。</string>
+    <string name="ai_prompt_single_ride">%1$s のライドの強度分布、パワーと心拍数を振り返り、具体的な助言をください。</string>
+    <string name="ai_focus_ride_badge">対象ライド：%1$s</string>
+    <string name="ai_copy_report">コピー</string>
+    <string name="ai_copied">コピー済み</string>
+    <string name="ai_live_tokens">使用済み %1$d トークン · クエリ %2$d 回</string>
+    <string name="ai_report_budget_note">トークン上限に達したため、取得済みの根拠から要約を作成しました。</string>
+    <string name="ai_report_truncated_note">出力上限に達したため、途中までの本文を保持しています。</string>
+    <string name="ai_review_ride_action">AI 分析</string>
 </resources>

@@ -42,7 +42,8 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
     appearanceModel: AppearanceViewModel, settingsExtras: @Composable () -> Unit = {},
     aiContent: @Composable (() -> Unit) -> Unit = {},
     startWorkoutByKey: (String) -> Unit = devices::startWorkoutByKey,
-    workoutLibrary: com.isaac.ridelab.ui.workout.WorkoutLibraryViewModel? = null) {
+    workoutLibrary: com.isaac.ridelab.ui.workout.WorkoutLibraryViewModel? = null,
+    onAskAiForRide: ((Long, String) -> Unit)? = null) {
     val overlayPreferences by appearanceModel.overlayPreferences.collectAsState()
     val appearance by appearanceModel.state.collectAsState()
     val selectedLanguage by appearanceModel.language.collectAsState()
@@ -128,7 +129,8 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
                     RideUiState(trainer, hr, ride, ready, ergState, workout, rampResult, ftpState), devices, erg,
                     RideNavigationActions(startRide, appSettings, { destination = Destination.SETTINGS }), modifier)
                 Destination.HISTORY -> HistoryScreen(historyState, { destination = Destination.HOME }, history::retry, chartState, history::loadCharts, modifier, deleting, history::deleteRide, csvExport == CsvExportState.WRITING, exportCsv,
-                    backupControls = { HistoryBackupControls(history) })
+                    backupControls = { HistoryBackupControls(history) },
+                    onAskAi = onAskAiForRide?.let { handler -> { id, label -> handler(id, label); destination = Destination.AI } })
                 Destination.AI -> Box(modifier.consumeWindowInsets(padding).fillMaxSize()) {
                     aiContent { destination = Destination.HOME }
                 }

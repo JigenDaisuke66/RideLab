@@ -122,7 +122,10 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     startWorkoutByKey = ::onStartWorkoutKey,
-                    workoutLibrary = workoutLibrary)
+                    workoutLibrary = workoutLibrary,
+                    onAskAiForRide = { sessionId, label ->
+                        aiAnalysis.focusRide(sessionId, label, getString(R.string.ai_prompt_single_ride, label))
+                    })
             }
         }
     }
