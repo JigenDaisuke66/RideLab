@@ -625,4 +625,25 @@
     <string name="ui_export_file_backup">Full backup · RIDELAB file</string>
     <string name="ui_restore_merge">Select a file and merge</string>
     <string name="ai_analysis_data_info">Data scope &amp; privacy</string>
+    <string name="workout_import_zwo">Import .zwo</string>
+    <string name="workout_filter_all">All</string>
+    <string name="workout_filter_builtin">Built-in</string>
+    <string name="workout_filter_imported">Imported</string>
+    <string name="workout_source_zwo">Zwift .zwo</string>
+    <string name="workout_target_cadence">Target cadence</string>
+    <string name="workout_estimated_tss">Est. TSS %1$.0f</string>
+    <string name="workout_cues_count">%1$d cues</string>
+    <string name="workout_delete">Delete workout</string>
+    <string name="workout_delete_confirm">Delete imported workout "%1$s"?</string>
+    <string name="workout_import_success">Imported workout: %1$s</string>
+    <string name="workout_import_failed_xml">Could not parse this .zwo file. Check that it is valid XML.</string>
+    <string name="workout_import_failed_sport">Only cycling .zwo workouts are supported.</string>
+    <string name="workout_import_failed_empty">This file contains no valid workout steps.</string>
+    <string name="workout_import_failed_limits">Workout file is too large, has too many steps, or exceeds duration limits.</string>
+    <string name="workout_import_failed_power">Workout contains target power outside the safe range.</string>
+    <string name="workout_import_failed_io">Failed to read or save the workout file.</string>
+    <string name="workout_imported_empty">No imported .zwo workouts yet. Tap Import to add a Zwift workout file.</string>
+    <string name="workout_ramp_range">%1$d–%2$d W</string>
+    <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
+    <string name="workout_author">Author: %1$s</string>
 </resources>

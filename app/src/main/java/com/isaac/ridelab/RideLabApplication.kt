@@ -13,6 +13,7 @@ class RideLabApplication : Application() {
     val aiRideData by lazy { com.isaac.ridelab.data.repository.AiRideDataRepository(
         rideDatabase, rideRepository, ftpSettings::read, weightSettings::read) }
     val rampReview by lazy { com.isaac.ridelab.workout.RampResultReview(ftpSettings::save) }
+    val workoutRepository by lazy { com.isaac.ridelab.data.repository.WorkoutRepository(this) }
     val rideRepository by lazy { com.isaac.ridelab.data.repository.RoomRideRepository(rideDatabase.rides(), ftpSettings::read, weightSettings::read) }
     override fun onCreate() {
         super.onCreate()

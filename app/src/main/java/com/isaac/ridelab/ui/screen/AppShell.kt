@@ -40,7 +40,9 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
     language: (String) -> Unit, enableOverlay: () -> Unit = {}, exportCsv: (Long, Long) -> Unit = { _, _ -> },
     startWorkout: (com.isaac.ridelab.workout.WorkoutId) -> Unit = devices::startWorkout,
     appearanceModel: AppearanceViewModel, settingsExtras: @Composable () -> Unit = {},
-    aiContent: @Composable (() -> Unit) -> Unit = {}) {
+    aiContent: @Composable (() -> Unit) -> Unit = {},
+    startWorkoutByKey: (String) -> Unit = devices::startWorkoutByKey,
+    workoutLibrary: com.isaac.ridelab.ui.workout.WorkoutLibraryViewModel? = null) {
     val overlayPreferences by appearanceModel.overlayPreferences.collectAsState()
     val appearance by appearanceModel.state.collectAsState()
     val selectedLanguage by appearanceModel.language.collectAsState()
@@ -96,10 +98,24 @@ fun AppShell(devices: DevicesViewModel, history: HistoryViewModel, ftp: FtpViewM
         holder.SaveableStateProvider(destination.name) {
             val modifier = Modifier.padding(padding)
             if (library) {
-                WorkoutLibraryScreen(ftpState, ready && trainer.control.canWorkout &&
-                    ride.phase in setOf(com.isaac.ridelab.service.RidePhase.IDLE, com.isaac.ridelab.service.RidePhase.ERROR) && !workout.controlsTrainer,
-                    { library = false }, { library = false; destination = Destination.SETTINGS },
-                    { id -> library = false; destination = Destination.RIDE; startWorkout(id) }, modifier, control = trainer.control)
+                val canRunWorkout = ready && trainer.control.canWorkout &&
+                    ride.phase in setOf(com.isaac.ridelab.service.RidePhase.IDLE, com.isaac.ridelab.service.RidePhase.ERROR) && !workout.controlsTrainer
+                if (workoutLibrary != null) {
+                    com.isaac.ridelab.ui.workout.WorkoutLibraryRoute(
+                        model = workoutLibrary,
+                        ftp = ftpState,
+                        trainerReady = canRunWorkout,
+                        control = trainer.control,
+                        close = { library = false },
+                        settings = { library = false; destination = Destination.SETTINGS },
+                        startByKey = { key -> library = false; destination = Destination.RIDE; startWorkoutByKey(key) },
+                        modifier = modifier
+                    )
+                } else {
+                    WorkoutLibraryScreen(ftpState, canRunWorkout,
+                        { library = false }, { library = false; destination = Destination.SETTINGS },
+                        { id -> library = false; destination = Destination.RIDE; startWorkout(id) }, modifier, control = trainer.control)
+                }
             } else
             when (destination) {
                 Destination.HOME -> HomeScreen(trainer, hr, ftpState, historyState, ride, ready,

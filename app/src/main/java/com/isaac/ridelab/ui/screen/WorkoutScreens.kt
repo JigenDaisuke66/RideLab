@@ -2,6 +2,10 @@ package com.isaac.ridelab.ui.screen
 
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,8 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -20,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -27,10 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.isaac.ridelab.R
 import com.isaac.ridelab.ble.control.TrainerControlState
-import com.isaac.ridelab.workout.*
+import com.isaac.ridelab.ble.fec.TrainerErgProfile
 import com.isaac.ridelab.ui.theme.RideColors
 import com.isaac.ridelab.ui.theme.RideLabCard
 import com.isaac.ridelab.ui.theme.StatusPill
+import com.isaac.ridelab.workout.*
 
 internal fun workoutName(id: WorkoutId) = when (id) {
     WorkoutId.RECOVERY_30 -> R.string.workout_recovery
@@ -39,6 +47,7 @@ internal fun workoutName(id: WorkoutId) = when (id) {
     WorkoutId.FTP_RAMP -> R.string.workout_ftp_ramp
     WorkoutId.INITIAL_FTP_RAMP -> R.string.workout_initial_ftp
 }
+
 private fun workoutPurpose(id: WorkoutId) = when (id) {
     WorkoutId.RECOVERY_30 -> R.string.workout_recovery_desc
     WorkoutId.ENDURANCE_45 -> R.string.workout_endurance_desc
@@ -46,7 +55,16 @@ private fun workoutPurpose(id: WorkoutId) = when (id) {
     WorkoutId.FTP_RAMP -> R.string.workout_ramp_desc
     WorkoutId.INITIAL_FTP_RAMP -> R.string.workout_initial_ftp_desc
 }
-private fun stepName(type: WorkoutStepType) = when (type) {
+
+@Composable
+internal fun workoutDisplayName(definition: WorkoutDefinition): String =
+    definition.customName ?: definition.id?.let { stringResource(workoutName(it)) } ?: stringResource(R.string.workout_library)
+
+@Composable
+internal fun workoutDisplayPurpose(definition: WorkoutDefinition): String? =
+    definition.customDescription ?: definition.id?.let { stringResource(workoutPurpose(it)) }
+
+internal fun stepName(type: WorkoutStepType) = when (type) {
     WorkoutStepType.WARMUP -> R.string.workout_warmup
     WorkoutStepType.WORK -> R.string.workout_work
     WorkoutStepType.RECOVERY -> R.string.workout_recovery_step
@@ -54,12 +72,41 @@ private fun stepName(type: WorkoutStepType) = when (type) {
     WorkoutStepType.RAMP -> R.string.workout_ramp_step
     WorkoutStepType.FREE_RIDE -> R.string.workout_free_ride
 }
+
 @Composable
-private fun workoutTime(ms: Long): String {
+internal fun workoutTime(ms: Long): String {
     val s = ms.coerceAtLeast(0) / 1000
     return stringResource(R.string.ride_elapsed, s / 3600, s / 60 % 60, s % 60)
 }
 
+@Composable
+internal fun workoutStepTargetPercent(step: WorkoutStep): String? = when (val t = step.target) {
+    is WorkoutTarget.FtpPercent -> stringResource(R.string.workout_percent, t.fraction * 100)
+    is WorkoutTarget.Ramp -> stringResource(R.string.workout_ramp_percent_range, t.startFraction * 100, t.endFraction * 100)
+    else -> null
+}
+
+@Composable
+internal fun workoutStepPowerSummary(
+    step: WorkoutStep,
+    requiresFtp: Boolean,
+    ftp: Int?,
+    profile: TrainerErgProfile?
+): String {
+    val noData = stringResource(R.string.history_no_data)
+    if (step.target is WorkoutTarget.FreeRide) return stringResource(R.string.workout_free_ride)
+    if (profile == null || (requiresFtp && ftp == null)) return noData
+    return when (val t = step.target) {
+        is WorkoutTarget.Ramp -> {
+            val startW = workoutWatts(t, ftp, profile, 0.0)
+            val endW = workoutWatts(t, ftp, profile, 1.0)
+            if (startW != null && endW != null) stringResource(R.string.workout_ramp_range, startW, endW) else noData
+        }
+        else -> workoutWatts(t, ftp, profile)?.let { stringResource(R.string.power_value, it) } ?: noData
+    }
+}
+
+/** Retained legacy signature for direct UI tests (`WorkoutUiTest`); live app routes via `WorkoutLibraryRoute`. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: () -> Unit,
@@ -76,7 +123,7 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
         title = { Text(stringResource(R.string.workout_start)) },
         text = { Text(stringResource(R.string.workout_auto_warning)) },
         confirmButton = { TextButton(enabled = allowed, onClick = {
-            confirm = false; view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); start(definition.id)
+            confirm = false; view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); definition.id?.let(start)
         }) { Text(stringResource(R.string.workout_start)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.erg_cancel)) } })
     Scaffold(
@@ -114,14 +161,15 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
                     )
                 }
                 BuiltInWorkouts.all.forEach { workout ->
+                    val wid = workout.id ?: return@forEach
                     item {
-                        RideLabCard(Modifier.fillMaxWidth(), onClick = { selected = workout.id }) {
+                        RideLabCard(Modifier.fillMaxWidth(), onClick = { selected = wid }) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(stringResource(workoutName(workout.id)),
+                                    Text(stringResource(workoutName(wid)),
                                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text(stringResource(workoutPurpose(workout.id)),
+                                    Text(stringResource(workoutPurpose(wid)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Row(verticalAlignment = Alignment.CenterVertically,
@@ -150,7 +198,7 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
                     RideLabCard(Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             WorkoutProfileBar(definition, Modifier.fillMaxWidth().height(42.dp))
-                            Text(stringResource(workoutPurpose(definition.id)), style = MaterialTheme.typography.bodyMedium)
+                            workoutDisplayPurpose(definition)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(Icons.Rounded.Schedule, contentDescription = null,
@@ -225,15 +273,13 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
                                     horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(stringResource(R.string.workout_preview_step, index + 1, stringResource(stepName(step.type))),
                                         style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                    (step.target as? WorkoutTarget.FtpPercent)?.let {
-                                        Text(stringResource(R.string.workout_percent, it.fraction * 100),
-                                            style = MaterialTheme.typography.labelMedium,
+                                    workoutStepTargetPercent(step)?.let {
+                                        Text(it, style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
-                                val watts = if (profile != null && (!definition.requiresFtp || ftp.ftp != null)) workoutWatts(step.target, ftp.ftp, profile) else null
                                 DetailMetricRow(workoutTime(step.durationSeconds * 1000L),
-                                    watts?.let { stringResource(R.string.power_value, it) } ?: stringResource(R.string.history_no_data))
+                                    workoutStepPowerSummary(step, definition.requiresFtp, ftp.ftp, profile))
                             }
                         }
                     }
@@ -243,48 +289,91 @@ internal fun WorkoutLibraryScreen(ftp: FtpState, trainerReady: Boolean, close: (
     }
 }
 
+private data class ProfileBlock(val weight: Float, val startIntensity: Float, val endIntensity: Float)
+
+/**
+ * Intensity profile silhouette bar for both built-in and imported `.zwo` workouts.
+ * Supports trapezoid slopes for Ramp/Warmup/Cooldown steps and optional live progress cursor.
+ */
 @Composable
-private fun WorkoutProfileBar(definition: WorkoutDefinition, modifier: Modifier = Modifier) {
-    val segments = remember(definition) {
+internal fun WorkoutProfileBar(
+    definition: WorkoutDefinition,
+    modifier: Modifier = Modifier,
+    activeStepIndex: Int? = null,
+    activeStepFraction: Float = 0f
+) {
+    val blocks = remember(definition) {
         val base = definition.steps.map { step ->
-            val intensity = when (val t = step.target) {
-                is WorkoutTarget.FtpPercent -> t.fraction
-                is WorkoutTarget.Ramp -> (t.startFraction + t.endFraction) / 2.0
-                is WorkoutTarget.AbsolutePower -> (t.watts / 220.0).coerceIn(0.35, 1.15)
-                WorkoutTarget.FreeRide -> 0.55
+            val (s, e) = when (val t = step.target) {
+                is WorkoutTarget.FtpPercent -> t.fraction to t.fraction
+                is WorkoutTarget.Ramp -> t.startFraction to t.endFraction
+                is WorkoutTarget.AbsolutePower -> {
+                    val v = (t.watts / 220.0).coerceIn(0.35, 1.15)
+                    v to v
+                }
+                WorkoutTarget.FreeRide -> 0.55 to 0.55
             }
-            step.durationSeconds.toFloat() to intensity.toFloat()
+            ProfileBlock(step.durationSeconds.toFloat(), s.toFloat(), e.toFloat())
         }.toMutableList()
         if (definition.rampTest) {
             listOf(0.75f, 0.90f, 1.05f, 1.20f, 1.35f).forEach { level ->
-                base.add(90f to level)
+                base.add(ProfileBlock(90f, level, level))
             }
         }
         base
     }
-    val totalWeight = remember(segments) { segments.sumOf { it.first.toDouble() }.toFloat().coerceAtLeast(1f) }
-    val maxIntensity = remember(segments) { maxOf(1.1f, segments.maxOfOrNull { it.second } ?: 1.1f) }
+    val totalWeight = remember(blocks) { blocks.sumOf { it.weight.toDouble() }.toFloat().coerceAtLeast(1f) }
+    val maxIntensity = remember(blocks) {
+        maxOf(1.1f, blocks.maxOfOrNull { maxOf(it.startIntensity, it.endIntensity) } ?: 1.1f)
+    }
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    val cursorColor = MaterialTheme.colorScheme.onSurface
     Canvas(modifier) {
-        val gap = 2.dp.toPx()
-        val usableWidth = (size.width - gap * (segments.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
-        val radius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+        val gap = if (blocks.size > 40) 0.5.dp.toPx() else 2.dp.toPx()
+        val usableWidth = (size.width - gap * (blocks.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
+        val radius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
         var x = 0f
-        segments.forEach { (weight, intensity) ->
-            val w = (weight / totalWeight * usableWidth).coerceAtLeast(3.dp.toPx())
-            val h = ((intensity / maxIntensity).coerceIn(0.22f, 1f) * size.height)
+        var cursorX: Float? = null
+        blocks.forEachIndexed { idx, block ->
+            val w = (block.weight / totalWeight * usableWidth).coerceAtLeast(1.5.dp.toPx())
+            val hStart = ((block.startIntensity / maxIntensity).coerceIn(0.2f, 1f) * size.height)
+            val hEnd = ((block.endIntensity / maxIntensity).coerceIn(0.2f, 1f) * size.height)
+            val avg = (block.startIntensity + block.endIntensity) / 2f
             val zoneIdx = when {
-                intensity < 0.55f -> 0
-                intensity < 0.75f -> 1
-                intensity < 0.90f -> 2
-                intensity < 1.05f -> 3
-                intensity < 1.20f -> 4
+                avg < 0.55f -> 0
+                avg < 0.75f -> 1
+                avg < 0.90f -> 2
+                avg < 1.05f -> 3
+                avg < 1.20f -> 4
                 else -> 5
             }
             val barColor = RideColors.powerZones.getOrElse(zoneIdx) { RideColors.accent }
+            val alpha = when {
+                activeStepIndex == null -> 0.85f
+                idx < activeStepIndex -> 0.95f
+                idx == activeStepIndex -> 1.0f
+                else -> 0.35f
+            }
             drawRoundRect(trackColor, Offset(x, 0f), Size(w, size.height), radius)
-            drawRoundRect(barColor.copy(alpha = 0.85f), Offset(x, size.height - h), Size(w, h), radius)
+            if (kotlin.math.abs(hStart - hEnd) < 1f) {
+                drawRoundRect(barColor.copy(alpha = alpha), Offset(x, size.height - hStart), Size(w, hStart), radius)
+            } else {
+                val path = Path().apply {
+                    moveTo(x, size.height)
+                    lineTo(x, size.height - hStart)
+                    lineTo(x + w, size.height - hEnd)
+                    lineTo(x + w, size.height)
+                    close()
+                }
+                drawPath(path, barColor.copy(alpha = alpha))
+            }
+            if (activeStepIndex == idx) {
+                cursorX = x + w * activeStepFraction.coerceIn(0f, 1f)
+            }
             x += w + gap
+        }
+        cursorX?.let { cx ->
+            drawLine(cursorColor, Offset(cx, 0f), Offset(cx, size.height), strokeWidth = 2.dp.toPx())
         }
     }
 }
@@ -293,11 +382,15 @@ private fun WorkoutProfileBar(definition: WorkoutDefinition, modifier: Modifier 
 internal fun WorkoutProgress(state: WorkoutState, settings: () -> Unit) {
     val definition = state.definition ?: return
     val isActive = state.phase == WorkoutPhase.ACTIVE
+    val step = state.step
+    val stepTotalMs = ((step?.durationSeconds ?: 1) * 1000L).coerceAtLeast(1L)
+    val stepProgress = (1f - state.remainingMs.toFloat() / stepTotalMs).coerceIn(0f, 1f)
+
     RideLabCard(Modifier.fillMaxWidth(), accentGlow = if (isActive) MaterialTheme.colorScheme.primary else null) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(workoutName(definition.id)), style = MaterialTheme.typography.titleMedium,
+                Text(workoutDisplayName(definition), style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 StatusPill(stringResource(when (state.phase) {
                     WorkoutPhase.IDLE -> R.string.workout_idle
@@ -309,20 +402,82 @@ internal fun WorkoutProgress(state: WorkoutState, settings: () -> Unit) {
                     WorkoutPhase.ERROR -> R.string.workout_error
                 }), active = isActive, pulse = isActive)
             }
-            state.step?.let { step ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(stepName(step.type)), style = MaterialTheme.typography.labelLarge,
+
+            // Mini course silhouette showing overall progress cursor
+            WorkoutProfileBar(
+                definition = definition,
+                modifier = Modifier.fillMaxWidth().height(26.dp),
+                activeStepIndex = if (state.phase in setOf(WorkoutPhase.ACTIVE, WorkoutPhase.PAUSED)) state.stepIndex else null,
+                activeStepFraction = stepProgress
+            )
+
+            // Timed <textevent> coach cue banner
+            val activeCue = state.activeCue
+            AnimatedVisibility(visible = activeCue != null, enter = fadeIn(), exit = fadeOut()) {
+                activeCue?.let { cue ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.ChatBubbleOutline, contentDescription = null,
+                                modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Text(
+                                cue.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+
+            step?.let { current ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(stepName(current.type)), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Text(if (definition.rampTest) stringResource(R.string.workout_ramp_index, state.stepIndex + 1)
                         else stringResource(R.string.workout_index, state.stepIndex + 1, definition.steps.size),
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                val stepTotalMs = (step.durationSeconds * 1000L).coerceAtLeast(1L)
-                val stepProgress = (1f - state.remainingMs.toFloat() / stepTotalMs).coerceIn(0f, 1f)
                 ShareBar(stepProgress, MaterialTheme.colorScheme.primary)
                 DetailMetricRow(stringResource(R.string.workout_target), state.targetWatts?.let {
                     stringResource(R.string.power_value, it)
-                } ?: stringResource(R.string.history_no_data))
+                } ?: if (current.target is WorkoutTarget.FreeRide) stringResource(R.string.workout_free_ride)
+                    else stringResource(R.string.history_no_data))
+                state.targetCadence?.let { rpm ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.Speed, contentDescription = null, modifier = Modifier.size(16.dp),
+                                tint = RideColors.cadence)
+                            Text(stringResource(R.string.workout_target_cadence), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = RideColors.cadence.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, RideColors.cadence.copy(alpha = 0.3f))
+                        ) {
+                            Text(
+                                stringResource(R.string.cadence_value, rpm),
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace,
+                                color = RideColors.cadence,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
                 DetailMetricRow(stringResource(R.string.workout_remaining), workoutTime(state.remainingMs))
                 DetailMetricRow(stringResource(R.string.workout_elapsed), workoutTime(state.elapsedMs))
                 state.nextStep?.let { next ->

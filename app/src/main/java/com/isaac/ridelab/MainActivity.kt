@@ -43,13 +43,13 @@ class MainActivity : ComponentActivity() {
     }
     private lateinit var devices: DevicesViewModel
     private var notificationStartPending = false
-    private var notificationWorkout: com.isaac.ridelab.workout.WorkoutId? = null
+    private var notificationWorkoutKey: String? = null
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         val requested = notificationStartPending
-        val workout = notificationWorkout
-        notificationStartPending = false; notificationWorkout = null
+        val workoutKey = notificationWorkoutKey
+        notificationStartPending = false; notificationWorkoutKey = null
         if (requested && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-            if (workout == null) devices.startRide() else devices.startWorkout(workout)
+            if (workoutKey == null) devices.startRide() else devices.startWorkoutByKey(workoutKey)
         }
     }
     private val permissions = registerForActivityResult(
@@ -74,9 +74,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         devices = ViewModelProvider(this)[DevicesViewModel::class.java]
         notificationStartPending = savedInstanceState?.getBoolean("notification_start_pending") ?: false
-        notificationWorkout = com.isaac.ridelab.workout.WorkoutId.entries.firstOrNull {
-            it.name == savedInstanceState?.getString("notification_workout")
-        }
+        notificationWorkoutKey = savedInstanceState?.getString("notification_workout_key")
+            ?: com.isaac.ridelab.workout.WorkoutId.entries.firstOrNull {
+                it.name == savedInstanceState?.getString("notification_workout")
+            }?.let(com.isaac.ridelab.workout.BuiltInWorkouts::keyOf)
         val ftp = ViewModelProvider(this)[com.isaac.ridelab.ui.screen.FtpViewModel::class.java]
         val erg = ViewModelProvider(this)[com.isaac.ridelab.ui.screen.ErgTargetViewModel::class.java]
         history = ViewModelProvider(this)[HistoryViewModel::class.java]
@@ -101,6 +102,7 @@ class MainActivity : ComponentActivity() {
         val appearanceModel = ViewModelProvider(this)[com.isaac.ridelab.ui.settings.AppearanceViewModel::class.java]
         val aiModel = ViewModelProvider(this)[com.isaac.ridelab.ui.ai.AiSettingsViewModel::class.java]
         val aiAnalysis = ViewModelProvider(this)[com.isaac.ridelab.ui.ai.AiAnalysisViewModel::class.java]
+        val workoutLibrary = ViewModelProvider(this)[com.isaac.ridelab.ui.workout.WorkoutLibraryViewModel::class.java]
         setContent {
             RideLabTheme {
                 com.isaac.ridelab.ui.screen.AppShell(devices, history, ftp, erg,
@@ -118,7 +120,9 @@ class MainActivity : ComponentActivity() {
                         com.isaac.ridelab.ui.ai.AiAnalysisRoute(aiAnalysis, close) {
                             com.isaac.ridelab.ui.ai.AiSettingsRoute(aiModel)
                         }
-                    })
+                    },
+                    startWorkoutByKey = ::onStartWorkoutKey,
+                    workoutLibrary = workoutLibrary)
             }
         }
     }
@@ -126,7 +130,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         pendingCsvRide?.let { outState.putLong("csv_ride_id", it) }
         outState.putBoolean("notification_start_pending", notificationStartPending)
-        outState.putString("notification_workout", notificationWorkout?.name)
+        outState.putString("notification_workout_key", notificationWorkoutKey)
         super.onSaveInstanceState(outState)
     }
 
@@ -187,17 +191,20 @@ class MainActivity : ComponentActivity() {
     private fun onStartRide() {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            notificationStartPending = true; notificationWorkout = null
+            notificationStartPending = true; notificationWorkoutKey = null
             notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else devices.startRide()
     }
 
-    private fun onStartWorkout(id: com.isaac.ridelab.workout.WorkoutId) {
+    private fun onStartWorkout(id: com.isaac.ridelab.workout.WorkoutId) =
+        onStartWorkoutKey(com.isaac.ridelab.workout.BuiltInWorkouts.keyOf(id))
+
+    private fun onStartWorkoutKey(key: String) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            notificationStartPending = true; notificationWorkout = id
+            notificationStartPending = true; notificationWorkoutKey = key
             notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else devices.startWorkout(id)
+        } else devices.startWorkoutByKey(key)
     }
 
     private fun enableOverlay() {

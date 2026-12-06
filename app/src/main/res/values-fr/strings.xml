@@ -623,4 +623,25 @@
     <string name="ui_export_file_backup">Sauvegarde complète · RIDELAB</string>
     <string name="ui_restore_merge">Sélectionner et fusionner</string>
     <string name="ai_analysis_data_info">Données et confidentialité</string>
+    <string name="workout_import_zwo">Importer .zwo</string>
+    <string name="workout_filter_all">Tous</string>
+    <string name="workout_filter_builtin">Intégrés</string>
+    <string name="workout_filter_imported">Importés</string>
+    <string name="workout_source_zwo">Zwift .zwo</string>
+    <string name="workout_target_cadence">Cadence cible</string>
+    <string name="workout_estimated_tss">TSS est. %1$.0f</string>
+    <string name="workout_cues_count">%1$d consignes</string>
+    <string name="workout_delete">Supprimer la séance</string>
+    <string name="workout_delete_confirm">Supprimer la séance importée « %1$s » ?</string>
+    <string name="workout_import_success">Séance importée : %1$s</string>
+    <string name="workout_import_failed_xml">Impossible d\'analyser ce fichier .zwo. Vérifiez que le XML est valide.</string>
+    <string name="workout_import_failed_sport">Seules les séances .zwo de cyclisme sont prises en charge.</string>
+    <string name="workout_import_failed_empty">Ce fichier ne contient aucun segment valide.</string>
+    <string name="workout_import_failed_limits">Fichier trop volumineux, trop de segments ou durée dépassant la limite.</string>
+    <string name="workout_import_failed_power">La séance contient une puissance cible hors limites de sécurité.</string>
+    <string name="workout_import_failed_io">Échec de la lecture ou de l\'enregistrement du fichier.</string>
+    <string name="workout_imported_empty">Aucune séance .zwo importée. Appuyez sur Importer pour ajouter un fichier Zwift.</string>
+    <string name="workout_ramp_range">%1$d–%2$d W</string>
+    <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
+    <string name="workout_author">Auteur : %1$s</string>
 </resources>

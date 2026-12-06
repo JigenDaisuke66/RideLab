@@ -39,6 +39,7 @@ class DevicesViewModel(application: Application) : AndroidViewModel(application)
     private val rampReview = (application as com.isaac.ridelab.RideLabApplication).rampReview
     val rampResult = rampReview.state
     fun startWorkout(id: com.isaac.ridelab.workout.WorkoutId) { scanner.stop(); service?.requestWorkout(id) }
+    fun startWorkoutByKey(key: String) { scanner.stop(); service?.requestWorkoutByKey(key) }
     fun pauseWorkout() { service?.pauseWorkout() }
     fun resumeWorkout() { service?.resumeWorkout() }
     fun skipWorkout() { service?.skipWorkout() }

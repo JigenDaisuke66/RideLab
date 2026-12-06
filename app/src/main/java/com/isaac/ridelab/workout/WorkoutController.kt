@@ -21,6 +21,18 @@ data class WorkoutState(
 ) {
     val controlsTrainer: Boolean get() = phase in setOf(WorkoutPhase.PREPARING, WorkoutPhase.ACTIVE, WorkoutPhase.PAUSED)
     val remainingMs: Long get() = ((step?.durationSeconds ?: 0) * 1000L - stepElapsedMs).coerceAtLeast(0)
+    val targetCadence: Int? get() = step?.targetCadence
+    val activeCue: WorkoutCue? get() {
+        val currentStep = step ?: return null
+        if (currentStep.cues.isEmpty() || phase !in setOf(WorkoutPhase.ACTIVE, WorkoutPhase.PAUSED)) return null
+        val elapsedSec = (stepElapsedMs / 1000L).toInt()
+        return currentStep.cues.lastOrNull { cue ->
+            elapsedSec >= cue.offsetSeconds && elapsedSec < cue.offsetSeconds + CUE_DISPLAY_SECONDS
+        }
+    }
+    companion object {
+        const val CUE_DISPLAY_SECONDS = 12
+    }
 }
 data class EffortRange(val startMs: Long, val endMs: Long)
 

@@ -623,4 +623,25 @@
     <string name="ui_export_file_backup">完全バックアップ · RIDELAB</string>
     <string name="ui_restore_merge">ファイルを選択して統合</string>
     <string name="ai_analysis_data_info">データ範囲とプライバシー</string>
+    <string name="workout_import_zwo">.zwo をインポート</string>
+    <string name="workout_filter_all">すべて</string>
+    <string name="workout_filter_builtin">内蔵</string>
+    <string name="workout_filter_imported">インポート済み</string>
+    <string name="workout_source_zwo">Zwift .zwo</string>
+    <string name="workout_target_cadence">目標ケイデンス</string>
+    <string name="workout_estimated_tss">推定 TSS %1$.0f</string>
+    <string name="workout_cues_count">ヒント %1$d 件</string>
+    <string name="workout_delete">ワークアウトを削除</string>
+    <string name="workout_delete_confirm">インポート済みワークアウト「%1$s」を削除しますか？</string>
+    <string name="workout_import_success">ワークアウトをインポートしました：%1$s</string>
+    <string name="workout_import_failed_xml">この .zwo ファイルを解析できません。有効な XML か確認してください。</string>
+    <string name="workout_import_failed_sport">サイクリング用の .zwo ワークアウトのみ対応しています。</string>
+    <string name="workout_import_failed_empty">有効なワークアウト区間が含まれていません。</string>
+    <string name="workout_import_failed_limits">ファイルサイズ、区間数、または合計時間が上限を超えています。</string>
+    <string name="workout_import_failed_power">安全範囲外の目標パワー設定が含まれています。</string>
+    <string name="workout_import_failed_io">ワークアウトファイルの読み書きに失敗しました。</string>
+    <string name="workout_imported_empty">インポート済みの .zwo ワークアウトはありません。右上のボタンから追加できます。</string>
+    <string name="workout_ramp_range">%1$d–%2$d W</string>
+    <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
+    <string name="workout_author">作成者：%1$s</string>
 </resources>

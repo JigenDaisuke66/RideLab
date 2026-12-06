@@ -194,10 +194,12 @@ class RideRecordingService : Service() {
         trainer.setTargetPower(watts, ControlOwner.MANUAL, workoutState.value.controlsTrainer)
     }
 
-    fun requestWorkout(id: WorkoutId) {
+    fun requestWorkout(id: WorkoutId) = requestWorkoutByKey(BuiltInWorkouts.keyOf(id))
+
+    fun requestWorkoutByKey(key: String) {
         if (rideState.value.phase !in setOf(RidePhase.IDLE, RidePhase.ERROR) || workoutPreparing?.isActive == true ||
             rampReview.state.value?.phase == RampReviewPhase.APPLYING) return
-        val definition = BuiltInWorkouts.find(id)
+        val definition = (application as RideLabApplication).workoutRepository.find(key) ?: return
         if (!workout.prepare(definition)) return
         workoutPreparing = scope.launch {
             try {

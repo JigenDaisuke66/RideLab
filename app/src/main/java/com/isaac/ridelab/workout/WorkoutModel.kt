@@ -4,24 +4,83 @@ import com.isaac.ridelab.ble.fec.TrainerErgProfile
 import kotlin.math.roundToInt
 
 enum class WorkoutId { RECOVERY_30, ENDURANCE_45, SWEET_SPOT, FTP_RAMP, INITIAL_FTP_RAMP }
+enum class WorkoutSource { BUILT_IN, IMPORTED_ZWO }
 enum class WorkoutStepType { WARMUP, WORK, RECOVERY, COOLDOWN, RAMP, FREE_RIDE }
+
+/** Timed coach/prompt text inside a single step (seconds from the start of that step). */
+data class WorkoutCue(val offsetSeconds: Int, val message: String) {
+    init {
+        require(offsetSeconds >= 0)
+        require(message.isNotBlank())
+    }
+}
+
 sealed interface WorkoutTarget {
     data class FtpPercent(val fraction: Double) : WorkoutTarget
     data class AbsolutePower(val watts: Int) : WorkoutTarget
     data class Ramp(val startFraction: Double, val endFraction: Double) : WorkoutTarget
     data object FreeRide : WorkoutTarget
 }
-data class WorkoutStep(val type: WorkoutStepType, val durationSeconds: Int, val target: WorkoutTarget) {
-    init { require(durationSeconds > 0) }
+
+data class WorkoutStep(
+    val type: WorkoutStepType,
+    val durationSeconds: Int,
+    val target: WorkoutTarget,
+    val targetCadence: Int? = null,
+    val cues: List<WorkoutCue> = emptyList()
+) {
+    init {
+        require(durationSeconds > 0)
+        if (targetCadence != null) require(targetCadence > 0)
+    }
 }
+
 data class FixedRamp(val startWatts: Int, val incrementWatts: Int) {
     init { require(startWatts > 0 && incrementWatts > 0) }
 }
-data class WorkoutDefinition(val id: WorkoutId, val steps: List<WorkoutStep>, val rampTest: Boolean = false,
-    val fixedRamp: FixedRamp? = null) {
+
+data class WorkoutDefinition(
+    val id: WorkoutId?,
+    val steps: List<WorkoutStep>,
+    val rampTest: Boolean = false,
+    val fixedRamp: FixedRamp? = null,
+    val key: String = id?.let(BuiltInWorkouts::keyOf) ?: "",
+    val source: WorkoutSource = WorkoutSource.BUILT_IN,
+    val customName: String? = null,
+    val customDescription: String? = null,
+    val author: String? = null,
+    val tags: List<String> = emptyList()
+) {
     init { require(steps.isNotEmpty()) }
+
     val requiresFtp: Boolean get() = (rampTest && fixedRamp == null) ||
         steps.any { it.target is WorkoutTarget.FtpPercent || it.target is WorkoutTarget.Ramp }
+
+    val totalDurationSeconds: Int get() = steps.sumOf { it.durationSeconds }
+
+    /**
+     * Estimated planned TSS using standard IF^2 * hours * 100 formula.
+     * Returns null for open-ended ramp tests or courses containing non-FTP/free-ride segments without FTP.
+     */
+    fun estimatedTss(ftp: Int? = null): Double? {
+        if (rampTest) return null
+        var weightedSeconds = 0.0
+        var hasIntensity = false
+        for (step in steps) {
+            val intensity = when (val t = step.target) {
+                is WorkoutTarget.FtpPercent -> t.fraction
+                is WorkoutTarget.Ramp -> (t.startFraction + t.endFraction) / 2.0
+                is WorkoutTarget.AbsolutePower -> if (ftp != null && ftp > 0) t.watts.toDouble() / ftp else return null
+                WorkoutTarget.FreeRide -> 0.55
+            }
+            if (intensity > 0.0) {
+                weightedSeconds += step.durationSeconds * intensity * intensity
+                hasIntensity = true
+            }
+        }
+        return if (hasIntensity) weightedSeconds / 36.0 else null
+    }
+
     fun step(index: Int, ftp: Int?, profile: TrainerErgProfile): WorkoutStep? {
         if (index < 0) return null
         steps.getOrNull(index)?.let { return it }
@@ -37,8 +96,11 @@ data class WorkoutDefinition(val id: WorkoutId, val steps: List<WorkoutStep>, va
 }
 
 object BuiltInWorkouts {
+    fun keyOf(id: WorkoutId): String = "builtin:${id.name.lowercase()}"
+
     private fun step(type: WorkoutStepType, minutes: Int, fraction: Double) =
         WorkoutStep(type, minutes * 60, WorkoutTarget.FtpPercent(fraction))
+
     val all = listOf(
         WorkoutDefinition(WorkoutId.RECOVERY_30, listOf(step(WorkoutStepType.RECOVERY, 30, .50))),
         WorkoutDefinition(WorkoutId.ENDURANCE_45, listOf(step(WorkoutStepType.WARMUP, 5, .50),
@@ -57,7 +119,9 @@ object BuiltInWorkouts {
             listOf(WorkoutStep(WorkoutStepType.WARMUP, 5 * 60, WorkoutTarget.AbsolutePower(50))),
             rampTest = true, fixedRamp = FixedRamp(50, 10)),
     )
+
     fun find(id: WorkoutId) = all.first { it.id == id }
+    fun findByKey(key: String): WorkoutDefinition? = all.firstOrNull { it.key == key }
 }
 
 /** Nearest whole watt, then clamp to device capabilities; no protocol limits here. */

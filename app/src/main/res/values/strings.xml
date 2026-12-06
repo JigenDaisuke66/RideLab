@@ -625,4 +625,25 @@
     <string name="ui_export_file_backup">完整备份 · RIDELAB 文件</string>
     <string name="ui_restore_merge">选择文件并合并恢复</string>
     <string name="ai_analysis_data_info">数据范围与隐私</string>
+    <string name="workout_import_zwo">导入 .zwo</string>
+    <string name="workout_filter_all">全部</string>
+    <string name="workout_filter_builtin">内置</string>
+    <string name="workout_filter_imported">已导入</string>
+    <string name="workout_source_zwo">Zwift .zwo</string>
+    <string name="workout_target_cadence">目标踏频</string>
+    <string name="workout_estimated_tss">预计 TSS %1$.0f</string>
+    <string name="workout_cues_count">含 %1$d 条提示</string>
+    <string name="workout_delete">删除课程</string>
+    <string name="workout_delete_confirm">确定删除已导入的课程“%1$s”吗？</string>
+    <string name="workout_import_success">已导入课程：%1$s</string>
+    <string name="workout_import_failed_xml">无法解析该 .zwo 文件，请确认 XML 格式有效。</string>
+    <string name="workout_import_failed_sport">仅支持骑行类 .zwo 训练课程。</string>
+    <string name="workout_import_failed_empty">该文件中不包含有效的训练段落。</string>
+    <string name="workout_import_failed_limits">课程文件过大、段落过多或总时长超出支持范围。</string>
+    <string name="workout_import_failed_power">课程包含超出安全范围的目标功率比例。</string>
+    <string name="workout_import_failed_io">读取或保存课程文件失败。</string>
+    <string name="workout_imported_empty">尚未导入 .zwo 课程。点击右上角导入 Zwift 课程文件。</string>
+    <string name="workout_ramp_range">%1$d–%2$d W</string>
+    <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
+    <string name="workout_author">作者：%1$s</string>
 </resources>

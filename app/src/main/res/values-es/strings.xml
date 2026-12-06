@@ -623,4 +623,25 @@
     <string name="ui_export_file_backup">Copia completa · RIDELAB</string>
     <string name="ui_restore_merge">Seleccionar archivo y combinar</string>
     <string name="ai_analysis_data_info">Datos y privacidad</string>
+    <string name="workout_import_zwo">Importar .zwo</string>
+    <string name="workout_filter_all">Todos</string>
+    <string name="workout_filter_builtin">Integrados</string>
+    <string name="workout_filter_imported">Importados</string>
+    <string name="workout_source_zwo">Zwift .zwo</string>
+    <string name="workout_target_cadence">Cadencia objetivo</string>
+    <string name="workout_estimated_tss">TSS est. %1$.0f</string>
+    <string name="workout_cues_count">%1$d avisos</string>
+    <string name="workout_delete">Eliminar sesión</string>
+    <string name="workout_delete_confirm">¿Eliminar la sesión importada «%1$s»?</string>
+    <string name="workout_import_success">Sesión importada: %1$s</string>
+    <string name="workout_import_failed_xml">No se pudo leer este archivo .zwo. Comprueba que sea XML válido.</string>
+    <string name="workout_import_failed_sport">Solo se admiten sesiones .zwo de ciclismo.</string>
+    <string name="workout_import_failed_empty">Este archivo no contiene bloques de entrenamiento válidos.</string>
+    <string name="workout_import_failed_limits">El archivo es demasiado grande, tiene demasiados bloques o supera la duración máxima.</string>
+    <string name="workout_import_failed_power">La sesión contiene potencia objetivo fuera del rango seguro.</string>
+    <string name="workout_import_failed_io">Error al leer o guardar el archivo de sesión.</string>
+    <string name="workout_imported_empty">Aún no hay sesiones .zwo importadas. Pulsa Importar para añadir un archivo de Zwift.</string>
+    <string name="workout_ramp_range">%1$d–%2$d W</string>
+    <string name="workout_ramp_percent_range">%1$.0f%%–%2$.0f%% FTP</string>
+    <string name="workout_author">Autor: %1$s</string>
 </resources>
