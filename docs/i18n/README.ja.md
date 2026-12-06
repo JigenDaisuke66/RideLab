@@ -11,7 +11,7 @@ BLE トレーナー · ERG トレーニング · バックグラウンド記録 
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 ![Local first](https://img.shields.io/badge/Data-Local%20first-35D0BA)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
 
 </div>
 
@@ -44,7 +44,7 @@ RideLab は Kotlin と Jetpack Compose で開発した Android ネイティブ�
 | Cycling Power のみ | パワーと、クランク回転情報がある場合のケイデンス | ERG を有効にしません。独立した外部パワーメーターの役割は未完成 |
 | BLE 心拍センサー | 標準 Heart Rate Service、UINT8/UINT16 BPM | X2 MAX との同時接続を検証済み。他モデルは要検証 |
 
-検証した X2 MAX に FTMS はなく、Cycling Power と FE-C を使います。両制御プロトコルがある場合は FE-C を優先し、同じ目標を二重送信しません。FTMS は制御権と成功応答が必要で、GATT 書込み成功だけでは受理と扱いません。再接続で目標を自動再送しません。全トレーナーの互換性は保証しません。[詳細](TRAINER_COMPATIBILITY.md)。
+検証した X2 MAX に FTMS はなく、Cycling Power と FE-C を使います。両制御プロトコルがある場合は FE-C を優先し、同じ目標を二重送信しません。FTMS は制御権と成功応答が必要で、GATT 書込み成功だけでは受理と扱いません。再接続で目標を自動再送しません。全トレーナーの互換性は保証しません。[詳細](../TRAINER_COMPATIBILITY.md)。
 
 ## 使い始める
 
@@ -53,7 +53,7 @@ RideLab は Kotlin と Jetpack Compose で開発した Android ネイティブ�
 3. 値を確認し、任意で FTP と体重を設定します。不明なら空欄にできます。対応機器の初期 FTP テスト結果は、確認してから保存します。
 4. 走行を開始し、通知を許可します。手動 ERG は「適用」で送信します。終了後は履歴を開きます。
 
-オーバーレイには「他のアプリの上に表示」の許可が必要です。走行画面か設定から調整できます。最初に短い走行と画面ロックを試してください。バックグラウンド動作は端末側の制限にも依存します。[確認手順](FOREGROUND_SERVICE_VERIFICATION.md)。
+オーバーレイには「他のアプリの上に表示」の許可が必要です。走行画面か設定から調整できます。最初に短い走行と画面ロックを試してください。バックグラウンド動作は端末側の制限にも依存します。[確認手順](../verification/FOREGROUND_SERVICE_VERIFICATION.md)。
 
 ## エクスポートと復元
 
@@ -63,7 +63,7 @@ RideLab は Kotlin と Jetpack Compose で開発した Android ネイティブ�
 | 全 CSV `.zip` | `summary.csv` と走行別 CSV | 不可 |
 | `.ridelab` | 完了/中断した走行、全サンプル、走行時の FTP/体重 | 可 |
 
-一括出力と復元は履歴の上部、個別 CSV は詳細画面にあります。復元は既存記録を保持して統合し、完全一致はスキップします。進行中の走行とアプリ設定はバックアップ対象外です。CSV の空欄は欠損です。バックアップは整合性確認付き圧縮形式で、暗号化されていません。センサーのアドレスを含む場合があります。[形式と上限](HISTORY_BACKUP.md)。
+一括出力と復元は履歴の上部、個別 CSV は詳細画面にあります。復元は既存記録を保持して統合し、完全一致はスキップします。進行中の走行とアプリ設定はバックアップ対象外です。CSV の空欄は欠損です。バックアップは整合性確認付き圧縮形式で、暗号化されていません。センサーのアドレスを含む場合があります。[形式と上限](../HISTORY_BACKUP.md)。
 
 ## 言語
 
@@ -71,7 +71,7 @@ RideLab は Kotlin と Jetpack Compose で開発した Android ネイティブ�
 
 ## 開発とテスト
 
-プロジェクトの AGP に対応した Android Studio と内蔵 JDK 21 を推奨します。compile SDK 37.1、target SDK 36、最小 API 31。[依存バージョン](gradle/libs.versions.toml) / [Wrapper](gradle/wrapper/gradle-wrapper.properties)。
+プロジェクトの AGP に対応した Android Studio と内蔵 JDK 21 を推奨します。compile SDK 37.1、target SDK 36、最小 API 31。[依存バージョン](../../gradle/libs.versions.toml) / [Wrapper](../../gradle/wrapper/gradle-wrapper.properties)。
 
 ```bash
 git clone https://github.com/JigenDaisuke66/RideLab.git
@@ -87,7 +87,7 @@ Windows PowerShell：
 .\gradlew.bat :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
 ```
 
-Android Studio で同期し、実機で `app` を実行してください。上のコマンドは APK を生成しません。デバイステストのコンパイルは実行を意味せず、単体テストも実機検証の代わりになりません。BLE と記録はサービスが所有し、Compose は表示とイベントを担当します。[プロジェクト](PROJECT.md)、[UI 構成](UI_ARCHITECTURE.md)、[ロードマップ](ROADMAP.md)を参照してください。
+Android Studio で同期し、実機で `app` を実行してください。上のコマンドは APK を生成しません。デバイステストのコンパイルは実行を意味せず、単体テストも実機検証の代わりになりません。BLE と記録はサービスが所有し、Compose は表示とイベントを担当します。[プロジェクト](../PROJECT.md)、[UI 構成](../UI_ARCHITECTURE.md)、[ロードマップ](../ROADMAP.md)を参照してください。
 
 ## フィードバック
 

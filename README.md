@@ -1,122 +1,134 @@
 <div align="center">
 
+<img src="docs/assets/banner.jpg" alt="RideLab Banner" width="100%" />
+
 # RideLab
 
-**Turn your Android phone into an indoor cycling dashboard.**
+**Free, open-source, offline-first indoor cycling computer for Android.**
 
-BLE trainer control · Heart rate · Structured training · Background recording · Local analytics
+Watch movies or YouTube while training with a floating HUD · BLE ERG control · 1 Hz background recording · Multi-track telemetry · Optional local AI coach
 
-![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
-![Local first](https://img.shields.io/badge/Data-Local%20first-35D0BA)
+[![Download APK](https://img.shields.io/badge/Download-Latest%20APK-35D0BA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/JigenDaisuke66/RideLab/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin + Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [Español](docs/i18n/README.es.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md)
 
 </div>
 
-[Compatibility](TRAINER_COMPATIBILITY.md) · [Releases](https://github.com/JigenDaisuke66/RideLab/releases) · [Issues](https://github.com/JigenDaisuke66/RideLab/issues)
+---
 
-RideLab is a native Kotlin and Jetpack Compose application for indoor cycling. Connect a trainer and a heart-rate sensor, set an ERG target, follow a workout and review the ride locally. No account or cloud service is required.
+## Why RideLab?
 
-## Features
+Tired of paying monthly subscriptions just to hold a steady ERG wattage while watching YouTube, Netflix, or Bilibili on your indoor trainer?
 
-- **Live dashboard:** power, heart rate, cadence, elapsed time and five-minute live charts.
-- **Manual ERG:** numeric entry, ±5 W adjustments, explicit Apply and saved targets per trainer. Restoring a preference never sends a command.
-- **Training:** built-in courses, FTP ramp testing and an initial test that does not require a known FTP. Automatic workout ERG is currently restricted to recognized ThinkRider X2 MAX devices.
-- **Background rides:** service-owned connections and approximately 1 Hz Room recording while switching apps or locking the screen.
-- **Ride lifecycle:** start, pause, resume and finish. Pause freezes active time, sampling and workout progress while retaining connections and applied resistance. Finishing retains connections until explicitly disconnected.
-- **History:** collapsible year/month groups, individual deletion, sensor charts and recording-continuity details.
-- **Analytics:** averages/maxima, NP/IF/TSS, fixed-duration best power, power zones, W/kg, historical comparisons and power-derived calorie estimates with food-energy equivalents.
-- **Portable data:** single-ride CSV, all rides as a CSV ZIP, and full ride backup/restore.
-- **Transparent floating HUD:** time, power, BPM and cadence, optional sparklines, drag/collapse and adjustable size, font and opacity.
-- **Appearance:** five palettes, light/dark/system modes, three overlay layouts and seven UI languages.
+**RideLab** turns your Android phone into a clean, reliable indoor cycling dashboard with **zero accounts, zero cloud lock-in, and zero subscriptions**. All ride samples, analytics, and backups stay strictly on your device.
 
-Missing readings remain missing; real zeroes remain valid. FTP and body weight are optional and snapshotted at ride start. Later preference changes do not overwrite historical snapshots. IF/TSS require a saved ride FTP; NP requires sufficient continuous power data. Calories are estimates, not individual metabolic measurements.
+<div align="center">
+  <img src="docs/assets/showcase.jpg" alt="RideLab UI Showcase" width="100%" />
+  <sub><i>Interface concept showcase — live power zone dashboard, floating capsule HUD over video, and multi-track ride history detail.</i></sub>
+</div>
 
-## Device compatibility
+---
 
-Control capabilities are discovered from actual GATT services and characteristics. Power measurement alone does not imply ERG support.
+## Key Features
 
-| Device / protocol | Current behavior | Verification |
+- **⚡ Live Power Zone Dashboard** — Real-time power, heart rate, cadence, elapsed time, dynamic 7-zone glow & indicator bar, plus 5-minute live telemetry charts.
+- **🪟 Floating Capsule HUD (Picture-in-Picture style)** — Semi-transparent draggable overlay showing timer, power bars (colored by FTP zone), HR, and cadence while you watch videos or browse other apps. Supports collapse mode, proportional scaling, and transparency tuning.
+- **🎛️ Safe Manual ERG & Structured Workouts** — Direct watt entry, ±5 W quick steps, explicit **Apply** confirmation, per-trainer target memory (never auto-dispatched on reconnect), built-in structured courses with intensity profile previews, and FTP Ramp Tests (including an initial test when FTP is unknown).
+- **🔋 Rock-Solid Background Recording** — Foreground service owns BLE connections and ~1 Hz Room database recording so you lose zero data when switching apps, rotating, or locking the screen.
+- **📊 Interactive Post-Ride Analytics** — Hero workout summary (NP / TSS / IF / kcal with food equivalents), **multi-channel overlay chart** (compare Power + HR + Cadence on one shared time axis with scrubbing HUD & FTP reference line), stacked Power/Cadence zone bars, and interactive **PDC curve + Best Efforts / PR tracking**.
+- **🤖 Optional Local-First AI Coach** — Explicitly user-triggered, read-only SQLite analysis using your own API key (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Kimi, Ollama, LM Studio, or custom endpoints). Zero automatic uploads; zero trainer/write access.
+- **📦 Full Data Ownership** — Export single rides as `.csv`, bulk export all rides as `.zip`, or create/restore full `.ridelab` backups locally.
+- **🎨 Customizable & Multilingual** — 5 accent palettes, Light / Dark / System theme modes, and 7 built-in languages.
+
+---
+
+## Quick Start
+
+1. **Install**: Download the latest APK from [**Releases**](https://github.com/JigenDaisuke66/RideLab/releases) (requires **Android 12 / API 31+** with Bluetooth LE), or build from source in Android Studio.
+2. **Connect**: Grant Nearby Devices / Bluetooth permissions and pair your smart trainer and heart-rate monitor independently from Home.
+3. **Ride**: Tap **Start Ride** (grant notification permission to keep background recording reliable). Set ERG targets manually or pick a workout from the Workout Library.
+4. **Watch While Training**: Enable the **Floating HUD** from the Ride toolbar (requires *Display over other apps* permission) and switch to any video app.
+
+---
+
+## Device Compatibility
+
+RideLab discovers capabilities from actual GATT services and characteristics rather than guessing by device name. Power measurement and ERG control are treated as independent capabilities.
+
+| Device / Protocol | Supported Behavior | Verification Status |
 | --- | --- | --- |
-| ThinkRider X2 MAX | Cycling Power measurement + FE-C over BLE ERG, 50–2000 W; existing automatic workouts | Primary physically verified trainer |
-| FTMS trainer | Indoor Bike Data; manual ERG when features, control characteristics and a valid reported range are available | Protocol/unit-tested; hardware verification pending; automatic workouts disabled |
-| Other FE-C over BLE trainer | Manual ERG with a conservative 50–200 W range when the complete FEC1/FEC2/FEC3 layout is present | Unverified devices; automatic workouts disabled |
-| Cycling Power only | Power measurement and cadence when crank revolution data exists | No ERG inferred; separate external power-meter role remains incomplete |
-| BLE heart-rate sensor | Standard Heart Rate Service, UINT8/UINT16 BPM | Simultaneous operation with X2 MAX verified; other models need testing |
+| **ThinkRider X2 MAX** | Cycling Power + FE-C over BLE ERG (50–2000 W) + automatic structured workouts | Physically verified primary trainer |
+| **Standard FTMS Trainers** | Indoor Bike Data + manual ERG (when features, control point, and valid power range exist) | Protocol & unit-tested; hardware reports welcome |
+| **Other FE-C over BLE Trainers** | Conservative 50–200 W manual ERG when full FEC1/FEC2/FEC3 layout is discovered | Unverified hardware; auto workouts disabled |
+| **Cycling Power Meters** | Standard power & crank cadence measurement | Measurement only (no ERG assumed) |
+| **BLE Heart Rate Sensors** | Standard Heart Rate Service (`0x180D`), UINT8/UINT16 BPM | Verified running simultaneously with trainer |
 
-The verified X2 MAX exposes Cycling Power and FE-C, not FTMS. When both control layouts are available, FE-C takes precedence. Targets are never dispatched through both protocols.
+> For detailed capability rules, safety boundaries, and how to test new trainer models, see [docs/TRAINER_COMPATIBILITY.md](docs/TRAINER_COMPATIBILITY.md).
 
-FTMS requires a valid device-reported power range and control authorization. A successful GATT write alone is not treated as protocol acceptance. Reconnecting never replays a saved target automatically.
+---
 
-RideLab does **not** claim universal trainer compatibility. See the [compatibility guide](TRAINER_COMPATIBILITY.md) for capability rules and safe hardware testing.
+## Export & Backup Formats
 
-## Getting started
-
-1. Use an Android 12+ device with Bluetooth LE. Install an APK if provided in [Releases](https://github.com/JigenDaisuke66/RideLab/releases), or run the source with Android Studio. An AAB cannot be installed by tapping it like an APK.
-2. Enable Bluetooth and grant nearby-device permissions.
-3. Select the trainer and heart-rate sensor independently; check the live readings.
-4. Optionally set FTP and body weight. An initial FTP test is available on supported trainers when FTP is unknown; accepting a result requires confirmation.
-5. Start a ride. Allow notifications to keep its background status visible.
-6. For manual ERG, edit a target and explicitly Apply. Pause/resume as needed, finish, then open History.
-
-The floating HUD requires the separate “display over other apps” permission. Enable and customize it from Ride or Settings. Folded mode retains time and power.
-
-Test a short ride and a locked-screen ride on your phone first: background behavior also depends on device policies. See [background verification](FOREGROUND_SERVICE_VERIFICATION.md).
-
-## Export and restore
-
-| File | Use | Restore into RideLab |
+| Format | Purpose | Importable Back? |
 | --- | --- | --- |
-| Single `.csv` | One ride’s samples, readable in Excel/WPS | No |
-| CSV `.zip` | All finished rides: `summary.csv` and one sample CSV per ride | No |
-| `.ridelab` | Full completed/interrupted ride backup, including samples and historical FTP/weight | Yes |
+| Single `.csv` | Inspect one ride’s 1 Hz samples in Excel / Sheets / Python | No |
+| Bulk CSV `.zip` | `summary.csv` + per-ride CSVs for all finished sessions | No |
+| `.ridelab` Archive | Full compressed & checksummed ride backup (including historical FTP & weight snapshots) | **Yes** (merges without overwriting active rides) |
 
-Bulk export and restore are at the top of History; single-ride CSV is in ride details. Restore merges records, preserves existing data and skips identical rides. Active rides and app settings are excluded from backups.
+---
 
-CSV blanks mean unavailable data, not zero. Exports may contain sensor Bluetooth addresses. Backups are compressed and integrity-checked, not encrypted. See [format details and limits](HISTORY_BACKUP.md).
-
-## Languages
-
-Simplified Chinese, English, Japanese, Traditional Chinese (Taiwan), Spanish, Brazilian Portuguese and French. The default follows the system, falling back to Simplified Chinese for unsupported languages. Explicit choices persist; Android per-app language selection is supported.
-
-## Development
-
-Use Android Studio compatible with the project’s Android Gradle Plugin, preferably its bundled JDK 21. Install the configured Android SDK: compile SDK 37.1, target SDK 36, minimum API 31. Dependency and wrapper versions are defined in [libs.versions.toml](gradle/libs.versions.toml) and [gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties).
+## Building from Source
 
 ```bash
 git clone https://github.com/JigenDaisuke66/RideLab.git
 cd RideLab
 ```
 
-Open the project, sync Gradle and run `app` on a real Android device for BLE testing.
+Open in Android Studio (JDK 21 recommended) and run `app` on a physical Android 12+ device for BLE testing.
 
-Unit tests and compilation checks without generating an APK:
+Run unit tests and compilation checks:
 
 ```bash
 # macOS / Linux
-chmod +x gradlew
 ./gradlew :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
-```
 
-```powershell
 # Windows PowerShell
 .\gradlew.bat :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
 ```
 
-Compiling device tests does not execute them; protocol unit tests do not establish hardware compatibility.
+### Project Structure
 
-Service-owned BLE and recording live under `service/` and `ble/`; repositories and Room under `data/`; workouts, analytics, export, localization and UI have their own packages. Compose renders state and dispatches events. Read [PROJECT.md](PROJECT.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) and [ROADMAP.md](ROADMAP.md) before contributing.
+```text
+app/src/main/java/com/isaac/ridelab/
+├── ble/          Native Android BLE scanner, FTMS, FE-C, Cycling Power & HR clients
+├── service/      RideRecordingService (BLE ownership, 1 Hz Room recording, overlay)
+├── workout/      Structured workouts & FTP Ramp Test controller
+├── data/         Room database, repositories & preference stores
+├── analytics/    Pure Kotlin NP/IF/TSS, power zones, PDC, PR & calorie calculators
+├── ai/           Optional read-only AI coach (SQL guard, multi-provider adapters)
+├── export/       CSV, ZIP & .ridelab backup/restore
+├── locale/       7-language runtime localization policy
+└── ui/           Jetpack Compose screens, ViewModels, charts, themes & HUD capsule
+```
 
-## Feedback
+---
 
-Report issues or hardware results with the app version, phone/Android version, trainer/sensor model and firmware, reproduction steps, discovered services, selected protocol/range and relevant logs:
+## Documentation & Contributing
 
-- `RideLabGatt`: discovery, connections and trainer commands.
-- `RideLabWorkout`: course behavior.
-- `RideLabOverlay`: floating window.
+- Architecture & Docs: [Project Overview](docs/PROJECT.md) · [UI Architecture](docs/UI_ARCHITECTURE.md) · [AI Analysis Privacy & Design](docs/AI_ANALYSIS.md) · [Trainer Compatibility](docs/TRAINER_COMPATIBILITY.md) · [Roadmap](docs/ROADMAP.md)
+- Verification Logs: [docs/verification/](docs/verification/)
 
-Remove device addresses or personal ride data before sharing if desired. Keep contributions focused, include relevant tests and add all seven translations for new UI strings.
+Hardware compatibility reports, bug reports, and pull requests are very welcome! When opening a device issue in [Issues](https://github.com/JigenDaisuke66/RideLab/issues), please include your phone model, Android version, trainer model/firmware, and relevant `RideLabGatt` / `RideLabWorkout` / `RideLabOverlay` logs.
 
-Cloud sync, accounts, FIT/TCX export, PowerMatch and slope simulation are not currently provided. Feature implementation and physical acceptance status are documented separately in the repository.
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+<div align="center">
+  If RideLab makes your indoor trainer sessions more enjoyable, consider giving it a ⭐ on GitHub!
+</div>

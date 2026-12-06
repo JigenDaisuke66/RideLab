@@ -11,7 +11,7 @@
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 ![Local first](https://img.shields.io/badge/Data-Local%20first-35D0BA)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
 
 </div>
 
@@ -44,7 +44,7 @@ RideLab 是以 Kotlin 和 Jetpack Compose 開發的原生 Android 室內騎行�
 | 僅 Cycling Power | 功率；有曲柄轉數資料時提供踏頻 | 不因此啟用 ERG；獨立外接功率計角色仍待完善 |
 | BLE 心率感測器 | 標準 Heart Rate Service，UINT8/UINT16 BPM | 已驗證與 X2 MAX 同時連線；其他型號待測 |
 
-X2 MAX 實機未發現 FTMS，採用 Cycling Power + FE-C。兩種控制協定皆存在時優先 FE-C，同一目標不會透過兩種協定重複傳送。FTMS 必須取得控制權並收到協定成功回應，僅 GATT 寫入成功不算接受目標。重新連線不重播目標。詳細限制見 [相容性說明](TRAINER_COMPATIBILITY.md)，不保證所有騎行台通用。
+X2 MAX 實機未發現 FTMS，採用 Cycling Power + FE-C。兩種控制協定皆存在時優先 FE-C，同一目標不會透過兩種協定重複傳送。FTMS 必須取得控制權並收到協定成功回應，僅 GATT 寫入成功不算接受目標。重新連線不重播目標。詳細限制見 [相容性說明](../TRAINER_COMPATIBILITY.md)，不保證所有騎行台通用。
 
 ## 開始使用
 
@@ -53,7 +53,7 @@ X2 MAX 實機未發現 FTMS，採用 Cycling Power + FE-C。兩種控制協定�
 3. 確認即時讀值，視需要填入 FTP、體重；未知時可留空。支援的騎行台可進行初始 FTP 測試，結果須確認後才保存。
 4. 開始騎行並允許通知。手動 ERG 須點選套用才會傳送；結束後到歷史頁查看。
 
-浮動視窗另需「顯示在其他應用程式上層」權限，可從騎行或設定頁調整。首次請先測試短程與鎖屏騎行；背景效果也受手機系統策略影響，見 [背景驗證](FOREGROUND_SERVICE_VERIFICATION.md)。
+浮動視窗另需「顯示在其他應用程式上層」權限，可從騎行或設定頁調整。首次請先測試短程與鎖屏騎行；背景效果也受手機系統策略影響，見 [背景驗證](../verification/FOREGROUND_SERVICE_VERIFICATION.md)。
 
 ## 匯出與還原
 
@@ -63,7 +63,7 @@ X2 MAX 實機未發現 FTMS，採用 Cycling Power + FE-C。兩種控制協定�
 | 全部 CSV `.zip` | `summary.csv` 摘要及每次騎行的 CSV | 否 |
 | `.ridelab` | 已完成/中斷紀錄、完整採樣及歷史 FTP/體重 | 是 |
 
-歷史頁頂部提供批次匯出與還原，單次 CSV 位於詳情頁。還原合併資料，保留現有紀錄並略過完全相同的紀錄。備份不含進行中的騎行或應用程式設定。CSV 空白代表缺失；備份有完整性校驗但未加密，可能含感測器藍牙位址。詳見 [格式及限制](HISTORY_BACKUP.md)。
+歷史頁頂部提供批次匯出與還原，單次 CSV 位於詳情頁。還原合併資料，保留現有紀錄並略過完全相同的紀錄。備份不含進行中的騎行或應用程式設定。CSV 空白代表缺失；備份有完整性校驗但未加密，可能含感測器藍牙位址。詳見 [格式及限制](../HISTORY_BACKUP.md)。
 
 ## 語言
 
@@ -71,7 +71,7 @@ X2 MAX 實機未發現 FTMS，採用 Cycling Power + FE-C。兩種控制協定�
 
 ## 開發與測試
 
-使用相容的 Android Studio，建議內建 JDK 21；安裝 compile SDK 37.1。target SDK 為 36，最低 API 為 31。版本見 [版本目錄](gradle/libs.versions.toml) 與 [Wrapper](gradle/wrapper/gradle-wrapper.properties)。
+使用相容的 Android Studio，建議內建 JDK 21；安裝 compile SDK 37.1。target SDK 為 36，最低 API 為 31。版本見 [版本目錄](../../gradle/libs.versions.toml) 與 [Wrapper](../../gradle/wrapper/gradle-wrapper.properties)。
 
 ```bash
 git clone https://github.com/JigenDaisuke66/RideLab.git
@@ -87,7 +87,7 @@ Windows PowerShell：
 .\gradlew.bat :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
 ```
 
-以 Android Studio 開啟並同步後，在實機執行 `app`。上述指令不產生 APK；編譯裝置測試不代表已執行，也不能取代藍牙實測。服務持有 BLE 與記錄，Compose 只負責呈現及事件。貢獻前請讀 [專案說明](PROJECT.md)、[UI 架構](UI_ARCHITECTURE.md)、[路線圖](ROADMAP.md)。
+以 Android Studio 開啟並同步後，在實機執行 `app`。上述指令不產生 APK；編譯裝置測試不代表已執行，也不能取代藍牙實測。服務持有 BLE 與記錄，Compose 只負責呈現及事件。貢獻前請讀 [專案說明](../PROJECT.md)、[UI 架構](../UI_ARCHITECTURE.md)、[路線圖](../ROADMAP.md)。
 
 ## 回報問題
 

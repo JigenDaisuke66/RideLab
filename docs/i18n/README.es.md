@@ -11,7 +11,7 @@ Rodillos BLE · Entrenamiento ERG · Grabación en segundo plano · Análisis lo
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 ![Local first](https://img.shields.io/badge/Data-Local%20first-35D0BA)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
 
 </div>
 
@@ -44,7 +44,7 @@ Las capacidades se detectan mediante servicios y características GATT reales. M
 | Solo Cycling Power | Potencia y cadencia si hay revoluciones de biela | No habilita ERG; el rol separado de potenciómetro externo sigue incompleto |
 | Sensor cardíaco BLE | Heart Rate Service, BPM UINT8/UINT16 | Conexión simultánea con X2 MAX verificada; otros modelos requieren pruebas |
 
-El X2 MAX probado utiliza Cycling Power y FE-C, sin FTMS. Si existen ambos protocolos de control, se elige FE-C y no se duplica el objetivo. FTMS exige autorización y respuesta de éxito; completar la escritura GATT no equivale a aceptar la orden. Reconectar no reenvía objetivos. No se garantiza compatibilidad universal. Consulta la [guía](TRAINER_COMPATIBILITY.md).
+El X2 MAX probado utiliza Cycling Power y FE-C, sin FTMS. Si existen ambos protocolos de control, se elige FE-C y no se duplica el objetivo. FTMS exige autorización y respuesta de éxito; completar la escritura GATT no equivale a aceptar la orden. Reconectar no reenvía objetivos. No se garantiza compatibilidad universal. Consulta la [guía](../TRAINER_COMPATIBILITY.md).
 
 ## Primeros pasos
 
@@ -53,7 +53,7 @@ El X2 MAX probado utiliza Cycling Power y FE-C, sin FTMS. Si existen ambos proto
 3. Comprueba los datos y configura FTP/peso si los conoces. Puedes dejarlos vacíos. La prueba inicial está disponible en rodillos compatibles y guardar el resultado requiere confirmación.
 4. Inicia el recorrido y permite notificaciones. Aplica explícitamente el objetivo ERG manual; al terminar, abre Historial.
 
-La ventana flotante requiere permiso para mostrarse sobre otras aplicaciones; se ajusta desde Recorrido o Ajustes. Haz primero una prueba breve y otra con pantalla bloqueada: las políticas del teléfono también afectan al segundo plano. [Procedimiento](FOREGROUND_SERVICE_VERIFICATION.md).
+La ventana flotante requiere permiso para mostrarse sobre otras aplicaciones; se ajusta desde Recorrido o Ajustes. Haz primero una prueba breve y otra con pantalla bloqueada: las políticas del teléfono también afectan al segundo plano. [Procedimiento](../verification/FOREGROUND_SERVICE_VERIFICATION.md).
 
 ## Exportación y restauración
 
@@ -63,7 +63,7 @@ La ventana flotante requiere permiso para mostrarse sobre otras aplicaciones; se
 | CSV `.zip` | `summary.csv` y un CSV por recorrido terminado | No |
 | `.ridelab` | Recorridos completos/interrumpidos, muestras y FTP/peso históricos | Sí |
 
-La exportación masiva y restauración están arriba del Historial; el CSV individual está en el detalle. Restaurar combina registros sin sustituir los existentes y omite duplicados idénticos. No incluye recorridos activos ni ajustes de la aplicación. Los blancos CSV indican datos ausentes. Las copias están comprimidas y verificadas, pero no cifradas, y pueden contener direcciones Bluetooth. [Formato y límites](HISTORY_BACKUP.md).
+La exportación masiva y restauración están arriba del Historial; el CSV individual está en el detalle. Restaurar combina registros sin sustituir los existentes y omite duplicados idénticos. No incluye recorridos activos ni ajustes de la aplicación. Los blancos CSV indican datos ausentes. Las copias están comprimidas y verificadas, pero no cifradas, y pueden contener direcciones Bluetooth. [Formato y límites](../HISTORY_BACKUP.md).
 
 ## Idiomas
 
@@ -71,7 +71,7 @@ Chino simplificado, inglés, japonés, chino tradicional (Taiwán), español, po
 
 ## Desarrollo y pruebas
 
-Usa Android Studio compatible con el AGP del proyecto, preferiblemente con JDK 21 integrado. SDK de compilación 37.1, destino 36, mínimo API 31. Consulta [versiones](gradle/libs.versions.toml) y [Wrapper](gradle/wrapper/gradle-wrapper.properties).
+Usa Android Studio compatible con el AGP del proyecto, preferiblemente con JDK 21 integrado. SDK de compilación 37.1, destino 36, mínimo API 31. Consulta [versiones](../../gradle/libs.versions.toml) y [Wrapper](../../gradle/wrapper/gradle-wrapper.properties).
 
 ```bash
 git clone https://github.com/JigenDaisuke66/RideLab.git
@@ -87,7 +87,7 @@ Windows PowerShell:
 .\gradlew.bat :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
 ```
 
-Abre el proyecto, sincroniza Gradle y ejecuta `app` en un teléfono real. Los comandos no generan APK. Compilar pruebas de dispositivo no las ejecuta; las pruebas unitarias no sustituyen al hardware. El servicio posee BLE y grabación; Compose presenta estado y envía eventos. Lee [proyecto](PROJECT.md), [arquitectura UI](UI_ARCHITECTURE.md) y [hoja de ruta](ROADMAP.md).
+Abre el proyecto, sincroniza Gradle y ejecuta `app` en un teléfono real. Los comandos no generan APK. Compilar pruebas de dispositivo no las ejecuta; las pruebas unitarias no sustituyen al hardware. El servicio posee BLE y grabación; Compose presenta estado y envía eventos. Lee [proyecto](../PROJECT.md), [arquitectura UI](../UI_ARCHITECTURE.md) y [hoja de ruta](../ROADMAP.md).
 
 ## Comentarios y contribuciones
 

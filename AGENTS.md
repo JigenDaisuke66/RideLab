@@ -56,9 +56,9 @@ AiRideDataRepository with its native read-only handle, SELECT guard, cancellatio
 result limits. Reuse current settings and historical snapshots without backfilling.
 Use existing analytics calculators; model instructions/skills are not new formulas.
 Never expose API keys, file/network tools, writes or trainer control through SQL/tools.
-Do not automatically upload rides or start analysis on restoration. See AI_ANALYSIS.md.
+Do not automatically upload rides or start analysis on restoration. See docs/AI_ANALYSIS.md.
 
-For UI work, follow UI_ARCHITECTURE.md. Keep screen rendering separate from
+For UI work, follow docs/UI_ARCHITECTURE.md. Keep screen rendering separate from
 route/ViewModel wiring. Reuse existing service state rather than a second mutable
 ride model. Settings render immutable state and dispatch typed preference actions;
 repositories own persistence. Preserve feature-specific confirmation/navigation behavior.

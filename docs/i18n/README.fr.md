@@ -11,7 +11,7 @@ Home trainers BLE · Entraînement ERG · Enregistrement en arrière-plan · Ana
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
 ![Local first](https://img.shields.io/badge/Data-Local%20first-35D0BA)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md)
 
 </div>
 
@@ -44,7 +44,7 @@ Les capacités sont déterminées par les services et caractéristiques GATT ré
 | Cycling Power seul | Puissance et cadence si les révolutions du pédalier sont disponibles | Pas d’ERG déduit ; rôle distinct de capteur de puissance externe encore incomplet |
 | Capteur cardiaque BLE | Heart Rate Service standard, BPM UINT8/UINT16 | Fonctionnement simultané avec X2 MAX validé ; autres modèles à tester |
 
-Le X2 MAX testé utilise Cycling Power et FE-C, sans FTMS. Si les deux commandes sont présentes, FE-C est prioritaire ; aucun objectif n’est envoyé par les deux protocoles. FTMS exige autorisation et réponse de succès : une écriture GATT réussie ne suffit pas. La reconnexion ne renvoie pas automatiquement les objectifs. Aucune compatibilité universelle n’est annoncée. Voir le [guide](TRAINER_COMPATIBILITY.md).
+Le X2 MAX testé utilise Cycling Power et FE-C, sans FTMS. Si les deux commandes sont présentes, FE-C est prioritaire ; aucun objectif n’est envoyé par les deux protocoles. FTMS exige autorisation et réponse de succès : une écriture GATT réussie ne suffit pas. La reconnexion ne renvoie pas automatiquement les objectifs. Aucune compatibilité universelle n’est annoncée. Voir le [guide](../TRAINER_COMPATIBILITY.md).
 
 ## Prise en main
 
@@ -53,7 +53,7 @@ Le X2 MAX testé utilise Cycling Power et FE-C, sans FTMS. Si les deux commandes
 3. Vérifiez les valeurs, puis renseignez éventuellement FTP et poids. Vous pouvez les laisser vides. Le test FTP initial est disponible sur les appareils pris en charge ; enregistrer son résultat exige une confirmation.
 4. Démarrez la sortie et autorisez les notifications. Appliquez explicitement les objectifs ERG manuels ; consultez l’Historique après avoir terminé.
 
-La fenêtre exige l’autorisation d’affichage au-dessus des autres applications. Réglez-la depuis la sortie ou les réglages. Testez d’abord une courte sortie puis le verrouillage : les politiques du téléphone affectent aussi l’arrière-plan. [Procédure](FOREGROUND_SERVICE_VERIFICATION.md).
+La fenêtre exige l’autorisation d’affichage au-dessus des autres applications. Réglez-la depuis la sortie ou les réglages. Testez d’abord une courte sortie puis le verrouillage : les politiques du téléphone affectent aussi l’arrière-plan. [Procédure](../verification/FOREGROUND_SERVICE_VERIFICATION.md).
 
 ## Export et restauration
 
@@ -63,7 +63,7 @@ La fenêtre exige l’autorisation d’affichage au-dessus des autres applicatio
 | CSV `.zip` | `summary.csv` et un CSV par sortie terminée | Non |
 | `.ridelab` | Sorties terminées/interrompues, échantillons et FTP/poids historiques | Oui |
 
-L’export groupé et la restauration sont en haut de l’Historique ; le CSV individuel se trouve dans les détails. La restauration fusionne les données, conserve l’existant et ignore les doublons identiques. Les sorties actives et réglages ne sont pas sauvegardés. Les cellules CSV vides indiquent une absence. La sauvegarde est compressée et vérifiée, sans chiffrement, et peut contenir les adresses Bluetooth. [Format et limites](HISTORY_BACKUP.md).
+L’export groupé et la restauration sont en haut de l’Historique ; le CSV individuel se trouve dans les détails. La restauration fusionne les données, conserve l’existant et ignore les doublons identiques. Les sorties actives et réglages ne sont pas sauvegardés. Les cellules CSV vides indiquent une absence. La sauvegarde est compressée et vérifiée, sans chiffrement, et peut contenir les adresses Bluetooth. [Format et limites](../HISTORY_BACKUP.md).
 
 ## Langues
 
@@ -71,7 +71,7 @@ Chinois simplifié, anglais, japonais, chinois traditionnel (Taïwan), espagnol,
 
 ## Développement et tests
 
-Utilisez Android Studio compatible avec l’AGP du projet, de préférence son JDK 21 intégré. SDK de compilation 37.1, cible 36, API minimale 31. Voir les [versions](gradle/libs.versions.toml) et le [Wrapper](gradle/wrapper/gradle-wrapper.properties).
+Utilisez Android Studio compatible avec l’AGP du projet, de préférence son JDK 21 intégré. SDK de compilation 37.1, cible 36, API minimale 31. Voir les [versions](../../gradle/libs.versions.toml) et le [Wrapper](../../gradle/wrapper/gradle-wrapper.properties).
 
 ```bash
 git clone https://github.com/JigenDaisuke66/RideLab.git
@@ -87,7 +87,7 @@ Windows PowerShell :
 .\gradlew.bat :app:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
 ```
 
-Ouvrez le projet, synchronisez Gradle et exécutez `app` sur un téléphone réel. Ces commandes ne produisent pas d’APK. Compiler les tests sur appareil ne les exécute pas ; les tests unitaires ne remplacent pas la validation matérielle. Le service possède BLE et l’enregistrement ; Compose présente l’état et transmet les événements. Lire [projet](PROJECT.md), [architecture UI](UI_ARCHITECTURE.md) et [feuille de route](ROADMAP.md).
+Ouvrez le projet, synchronisez Gradle et exécutez `app` sur un téléphone réel. Ces commandes ne produisent pas d’APK. Compiler les tests sur appareil ne les exécute pas ; les tests unitaires ne remplacent pas la validation matérielle. Le service possède BLE et l’enregistrement ; Compose présente l’état et transmet les événements. Lire [projet](../PROJECT.md), [architecture UI](../UI_ARCHITECTURE.md) et [feuille de route](../ROADMAP.md).
 
 ## Retours et contributions
 
